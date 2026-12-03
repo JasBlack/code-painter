@@ -60,3 +60,7 @@ The relief materials (clay, ceramic, stone, foam, beads, puffy, terrazzo, metal,
 The oil, acrylic and palette-knife paints are a bristle brush laid into the same height map: each bristle carries its own colour and ridge and runs dry towards the end of the stroke. Oil drags the wet paint already there along with it and a knife scrapes over the high spots, after the paint simulation of David Li's *paint* (MIT licence, https://github.com/dli/paint); p5.brush and MyPaint (libmypaint, ISC) showed how a stamped line is laid down progressively.
 
 © JAS.BLACK. All rights reserved.
+
+## Licence
+
+[MIT with the Commons Clause](LICENSE): free to use, including on commercial work, but not to be sold or built into a paid product. Bundled third-party code keeps its own licence.
