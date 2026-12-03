@@ -1421,7 +1421,7 @@ window.MP4REC = (() => {
 <script>
 'use strict';
 // ─────────────────────────────────────────────────────────────
-//  Code Painter by JAS.BLACK — studio. Version 4.48.5 (see CHANGELOG.md in the release zip).
+//  Code Painter by JAS.BLACK — studio. Version 4.48.6 (see CHANGELOG.md in the release zip).
 //  Auto-paint: any image -> painter-worker.js rebuilds it shape by shape;
 //              every shape is a line of code (E/B/T/R/S calls on a tiny runtime).
 //  Replay:     a hand-coded piece (recreate/pieces/sNN.js) re-run op by op in
@@ -1439,7 +1439,7 @@ const stage = $('stage'), STAGE_X = stage.getContext('2d');
 let X = STAGE_X;      // (pointed at the send canvas while the painting is drawn there: see SEND)
 const MONO = '"Cascadia Mono", Consolas, "SF Mono", Menlo, monospace';
 // the stage colours (neon mono: green + purple on near-black; the toolbar uses the same colours via CSS)
-const APP_VERSION = '4.48.5', FOOTER = `Code Painter by Jas Black`;
+const APP_VERSION = '4.48.6', FOOTER = `Code Painter by Jas Black`;
 { const v = document.getElementById('appver'); if (v) v.textContent = 'v' + APP_VERSION; } // shown while the title is hovered
 const THEMES = {
   neon: { bg: '#0b0b0c', panel: '#141517', panel2: '#0f1011', line: '#26272a', fg: '#ececf0', dim: '#6f6f7a', accent: '#39ff88', accent2: '#8b6cff',
@@ -13336,6 +13336,7 @@ function stopDrawing() {
   const R = Math.random, b = STOP.boil;
   if (b > 0 && S.mode === 'auto' && S.endless.on && S.out && !RLF.on) {
     if (S.sim != null && (STOP.sim0 == null || S.sim > STOP.sim0)) STOP.sim0 = S.sim;     // (the best match so far — the full painting before the first drawing: every drawing is painted until it is that close again, so they never drift)
+    if (!STOP.keep) STOP.keep = document.createElement('canvas'); STOP.keep.width = S.out.width; STOP.keep.height = S.out.height; STOP.keep.getContext('2d').drawImage(S.out, 0, 0);
     const x = S.outX; x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = Math.min(1, b); x.fillStyle = S.bgHex; x.fillRect(0, 0, S.out.width, S.out.height); x.restore(); S.big = null;
     S.acc += Math.round(b * 0.6 * Math.max(300, S.total || 1000));           // (a first share of the strokes to paint it again)
   }
@@ -13347,14 +13348,18 @@ function stopDrawing() {
 // improving, or a generous limit (strokes, time) is reached
 async function stopFill() {
   const goal = STOP.sim0 == null ? null : STOP.sim0 - (darkOn() ? 2.5 : 0), t0 = performance.now(),      // (dark ground: looser, the ground left showing)
-    cap = Math.max(2000, 4 * (S.total || 1000)); let n = 0, best = -1, flat = 0;
-  if (goal == null || !(STOP.boil > 0) || !S.endless.on) return;
+    cap = Math.max(2000, 4 * (S.total || 1000)), need = Math.round(0.6 * Math.max(300, S.total || 1000) * STOP.boil); let n = 0, best = -1, flat = 0;
+  if (!(STOP.boil > 0) || !S.endless.on) return;
   while (n < cap && performance.now() - t0 < 45000) {
     while (S.queue.length) { reveal(S.queue.shift()); n++; }
-    if (S.sim != null && S.sim >= goal - 0.4) break;
-    if (S.sim != null) { if (S.sim > best + 0.05) { best = S.sim; flat = 0; } else if (++flat > 6) break; }
+    if (goal != null && S.sim != null) {
+      if (S.sim >= goal - 0.4) break;
+      if (S.sim > best + 0.05) { best = S.sim; flat = 0; } else if (++flat > 6) break;
+    } else if (n >= need) break;          // (no match to aim for yet: a fixed share of strokes)
     if (!await until(() => S.queue.length >= 24, 6000, () => sendFrame())) break;
   }
+  // (nothing came back to paint it again: the drawing before is put back — a blank or near-blank frame is never filmed)
+  if (n < Math.max(40, 0.05 * (S.total || 1000)) && STOP.keep) { const x = S.outX; x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.drawImage(STOP.keep, 0, 0); x.restore(); S.big = null; }
   S.acc = 0;
 }
 // dark ground: paint on black (the painter knows it starts from black, so dark parts of the picture are left as bare
@@ -13416,6 +13421,16 @@ async function renderOffline() {
     $('hint').textContent = 'Offline render: starting…';
     await restart();
     if (S.mode === 'auto') await until(() => S.bgSet && painterReady(), 15000);
+    // stop-motion on a video (or zoom / playlist): its first frame is painted off-camera — the film starts on a finished
+    // drawing, never on the painting building up (and a length counts the drawings only)
+    if (SM && S.mode === 'auto' && liveRun()) {
+      const tw = performance.now(); let g = 0;
+      while (!S.endless.on && performance.now() - tw < 600000) {
+        OFF.t += dt * 4; await feedPainter(dt * 4); step(OFF.t, dt * 4);
+        if (++g % 10 === 0) $('hint').textContent = `Stop-motion: painting the first frame (not recorded)… ${S.count} / ${S.total}`;
+      }
+      flushLandings();
+    }
     // runs with no end of their own (zoom, video, playlist, ∞) and no song or length: 30 s
     const song = !!(pcm && AU.el), silentVideo = S.mode === 'auto' && S.video && !AU.el && !S.fromSlots;
     OFF.t0 = OFF.t;
@@ -14813,7 +14828,7 @@ async function open3D(file) {
   $('hint').textContent = 'Opening the 3D viewer…'; loading('3d');
   try {
     if (location.protocol === 'file:') throw new Error('the 3D input needs the page opened from a web address (a host, or a local server), not from the disk');
-    const V = await import('./viewer3d.js?v=4.48.5');
+    const V = await import('./viewer3d.js?v=4.48.6');
     stopLive();
     LIVE.view3d = await V.open(file, stage);
   } catch (e) { loading(false); $('hint').textContent = `Couldn't open that 3D file (${e.message}).`; return; }
