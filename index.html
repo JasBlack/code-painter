@@ -373,10 +373,12 @@
   #phkeys .pgap { flex: 0 0 4px; }
   #phone #phkeys .pgo { flex: 2.4 1 0; font-size: 11px; }
   #phone #phkeys .padd { background: linear-gradient(145deg, #8b6cff, #c855f5); color: #17181c; border: 0; box-shadow: 0 2px 0 #4a33a8, inset 0 1px 0 rgba(255,255,255,.35); font: 500 21px/1 'IBM Plex Mono', monospace; }
-  #phone #phkeys .prec { flex-direction: column; gap: 2px; }
+  #phone #phkeys .prec { flex-direction: column; justify-content: space-evenly; gap: 0; }
   #phkeys .prec i { width: 11px; height: 11px; border-radius: 50%; background: #ff3b30; box-shadow: 0 0 8px #ff3b3099; }
   #phkeys .prec b { font: 700 7px 'IBM Plex Mono', monospace; letter-spacing: .12em; }
-  #phone #phkeys .prec.on { background: #2a1214; border-color: #ff4d5e; } #phkeys .prec.on i { animation: phrec 1s steps(2, start) infinite; }
+  #phone #phkeys .prec.on { background: #2a1214; border-color: #ff4d5e; } #phkeys .prec.on i { border-radius: 2px; width: 10px; height: 10px; animation: phrec 1s steps(2, start) infinite; }
+  body.rendering #phrec { pointer-events: auto; }      /* (while a render runs everything else is locked: STOP must still answer) */
+  body.rendering #phone > :not(#phkeys), body.rendering #phkeys > :not(#phrec) { opacity: .45; }
   @keyframes phrec { to { opacity: .25; } }
   #phtrans { gap: 8px !important; }
   /* camera flip (as in Fault): on the painting, while the camera is painting */
@@ -385,9 +387,9 @@
   #phflip .led { fill: var(--accent); stroke: none; }
   /* looks: six picture tiles in one row */
   #phone #phlooks { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
-  #phone #phlooks button { height: auto; padding: 0; display: flex; flex-direction: column; overflow: hidden; border-radius: 9px; }
+  #phone #phlooks button { height: auto; padding: 0; display: block; text-align: center; overflow: hidden; border-radius: 9px; }
   #phlooks button i { display: block; width: 100%; aspect-ratio: 1; background: var(--well) center / cover; }
-  #phlooks button span { display: block; font: 600 8px 'IBM Plex Mono', monospace; letter-spacing: 0; padding: 3px 1px 4px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #phlooks button span { display: block; width: 100%; text-align: center; font: 600 8px 'IBM Plex Mono', monospace; letter-spacing: 0; padding: 3px 1px 4px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #phone .pgo { flex: none; background: var(--accent); color: #0b0b0c; border-color: color-mix(in srgb, var(--accent) 80%, #000); box-shadow: 0 2px 0 color-mix(in srgb, var(--accent) 55%, #000); font-weight: 700; }
   #phone .pgo.off { opacity: .45; }
   #phone .plbl { flex: none; font: 500 11px 'IBM Plex Mono', monospace; color: var(--muted); }
@@ -417,7 +419,9 @@
   #sheetBody { flex: 1; min-height: 0; overflow-y: auto; padding: 0 10px max(16px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 8px; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
   #sheetBody > * { display: none !important; }
   #sheetBody > .sec-on { display: flex !important; }
-  #sheetBody > .sheet-sec { flex-direction: column; gap: 8px; }
+  #sheetBody > .sheet-sec { flex-direction: column !important; align-items: stretch; gap: 8px; }
+  #sheetBody > .sheet-sec > .plbl2 { display: block; width: 100%; flex: none; }
+  #sheetBody > .sheet-sec > .prow { flex-wrap: wrap; }
   /* the studio's panels in the sheet: full width, and a third bigger, so their keys and sliders are easy to hit */
   #sheetBody > .panel { width: auto !important; min-width: 0 !important; flex: none !important; zoom: 1.3; border-radius: 10px; }
   #sheetBody > .playlist, #sheetBody > .vtl { flex-wrap: wrap; zoom: 1.15; }
@@ -469,7 +473,9 @@
   :root { --sheet0: 27dvh; }
   @media (max-height: 620px) { :root { --sheet0: 25dvh; } }
   body.phone #phone { gap: 6px; }
-  .sheet-grab { height: 13px; }
+  .sheet-grab { height: 13px; position: relative; }
+  .sheet-grab::after { content: ''; position: absolute; left: 0; right: 0; top: -9px; bottom: -3px; }
+  body.phone #sheet { overflow: visible; } body.phone #sheetBody { border-radius: 0 0 0 0; }
   .sheet-tabs { gap: 2px 3px; padding: 2px; margin: 0 10px 6px; border-radius: 10px; }
   .sheet-tabs button { height: 23px; font-size: 8.5px; border-radius: 7px; }
   #sheetBody { gap: 6px; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
@@ -1640,7 +1646,7 @@ window.MP4REC = (() => {
 <script>
 'use strict';
 // ─────────────────────────────────────────────────────────────
-//  Paint by JAS.BLACK — studio. Version 4.52.0 (see CHANGELOG.md in the release zip).
+//  Paint by JAS.BLACK — studio. Version 4.52.1 (see CHANGELOG.md in the release zip).
 //  Auto-paint: any image -> painter-worker.js rebuilds it shape by shape;
 //              every shape is a line of code (E/B/T/R/S calls on a tiny runtime).
 //  Replay:     a hand-coded piece (recreate/pieces/sNN.js) re-run op by op in
@@ -1658,7 +1664,7 @@ const stage = $('stage'), STAGE_X = stage.getContext('2d');
 let X = STAGE_X;      // (pointed at the send canvas while the painting is drawn there: see SEND)
 const MONO = '"Cascadia Mono", Consolas, "SF Mono", Menlo, monospace';
 // the stage colours (neon mono: green + purple on near-black; the toolbar uses the same colours via CSS)
-const APP_VERSION = '4.52.0', FOOTER = `Paint by Jas Black`;
+const APP_VERSION = '4.52.1', FOOTER = `Paint by Jas Black`;
 { const v = document.getElementById('appver'); if (v) v.textContent = 'v' + APP_VERSION; } // shown while the title is hovered
 const THEMES = {
   neon: { bg: '#0b0b0c', panel: '#141517', panel2: '#0f1011', line: '#26272a', fg: '#ececf0', dim: '#6f6f7a', accent: '#39ff88', accent2: '#8b6cff',
@@ -3883,7 +3889,7 @@ async function startScreenRecording() {
 }
 function stopRecording() {
   if (!S.rec) return;
-  if (S.rec.offline) { OFF.endAt = Math.min(OFF.endAt, OFF.t); return; }     // (the render finishes at this frame and saves)
+  if (S.rec.offline) { OFF.endAt = Math.min(OFF.endAt, OFF.t); OFF.stopped = true; return; }     // (the render finishes at this frame and saves)
   const r = S.rec; S.rec = null; recIdle();
   // a video whose own sound is the music goes round its part again once the recording is done
   if (S.mode === 'auto' && S.video && AU.el === S.video && S.endless.on) setTimeout(() => { if (!S.rec && AU.ended && S.video === AU.el) { S.running = true; playAudioFromStart(); setButtons(); } }, 700);
@@ -13707,7 +13713,7 @@ async function renderOffline() {
     }
     R = await MP4REC.startOffline(stage, { fps, bitrate: Math.round(16e6 * Math.max(0.5, RS * RS)), audioRate: pcm ? pcm.rate : vpcm ? vpcm.rate : SND.on ? audioCtx().sampleRate : 0 });
   } catch (e) { document.body.classList.remove('rendering'); recIdle(); $('hint').textContent = `Offline render couldn't start: ${e.message}`; return false; }
-  Object.assign(OFF, { on: true, lag: 0, t: performance.now(), frame: 0, fps, aT: 0, aPlaying: false, aStarted: false, aStart: 0, aEnd: -1, timers: [], parked: 0, endAt: Infinity, vCur: null, vOnce: false, pcm });
+  Object.assign(OFF, { on: true, lag: 0, t: performance.now(), frame: 0, fps, aT: 0, aPlaying: false, aStarted: false, aStart: 0, aEnd: -1, timers: [], parked: 0, endAt: Infinity, stopped: false, vCur: null, vOnce: false, pcm });
   if (FFT.mag) FFT.mag.fill(0);
   SND.log = []; SND.bedLog = []; SND.voices = []; SND.bedT = -1; SND.rate = 0; SND.tokens = 3; SND.tokT = null;
   S.rec = { offline: true };
@@ -13728,6 +13734,7 @@ async function renderOffline() {
     }
     // runs with no end of their own (zoom, video, playlist, ∞) and no song or length: 30 s
     const song = !!(pcm && AU.el), silentVideo = S.mode === 'auto' && S.video && !AU.el && !S.fromSlots;
+    if (OFF.stopped) throw new Error('stopped');       // (⏹ while it was still getting ready: nothing to save)
     OFF.t0 = OFF.t;
     OFF.endAt = OFF.t0 + (reelLen() ? reelLen() * 1000 : S.mode === 'auto' && liveRun() && !song && !silentVideo ? 30000 : 20 * 60000);
     for (let i = 0; ; i++) {
@@ -13795,7 +13802,7 @@ async function renderOffline() {
   if (S.running) { S.running = false; S.pausedAt = performance.now(); if (S.mode === 'auto') { worker.postMessage({ type: 'pause' }); helpersPost({ type: 'pause' }); } }
   if (AU.el && song) AU.resumeAt = at;
   setButtons();
-  if (failed) { $('hint').textContent = 'Offline render failed: ' + failed.message; return false; }
+  if (failed) { $('hint').textContent = failed.message === 'stopped' ? 'Render stopped before it began: nothing saved.' : 'Offline render failed: ' + failed.message; return false; }
   const name = recName('mp4'), st = MP4REC.stats;
   S.lastRec = { blob, name }; $('savevid').disabled = false; download(blob, name); jbSaved();
   $('hint').textContent = `${bt}Rendered ${name}: ${(frames / fps).toFixed(1)} s, ${fps} fps, every frame exact (${(blob.size / 1e6).toFixed(1)} MB, H.264${st && st.audio ? ' + AAC' : ', no sound'}; took ${((performance.now() - wall) / 1000).toFixed(0)} s). No download? Click ⬇ video.${S.vrec && S.vrec.length && S.endless.on ? ` ⬇ code saves this painting as code (${S.vrec.length} strokes, at the render's pace).` : ''}`;
@@ -14549,6 +14556,7 @@ $('file').onchange = e => { openFiles([...e.target.files]); e.target.value = '';
     if (on === P.on) return;
     P.on = on; document.body.classList.toggle('phone', on); placeSheet(on);
     if (on) { P.keep = { layout: document.body.dataset.layout, display: DISPLAY }; apply(); }
+    if (on && !P.free) { P.free = true; const r = $('reelsec'); if (+r.value) { r.value = 0; r.dispatchEvent(new Event('input', { bubbles: true })); } $('pacing').value = 'strokes'; $('pacing').dispatchEvent(new Event('change')); }      // (a phone starts with the length free and the strokes pacing: the speed slider sets the pace)
     else if (P.keep) { setLayout(P.keep.layout, false); setDisplay(P.keep.display, false); }
     fitStage();
   }
@@ -14589,7 +14597,8 @@ $('file').onchange = e => { openFiles([...e.target.files]); e.target.value = '';
   const psh = $('phshapes'); psh.innerHTML = $('shapes').innerHTML; psh.value = $('shapes').value;
   psh.onchange = () => { $('shapes').value = psh.value; $('shapes').dispatchEvent(new Event('change')); $('hint').textContent = `${psh.value} shapes from the next picture (or ⟲ restart).`; };
   const psp = $('phspeed'), showSpeedP = () => { psp.value = $('speed').value; $('phspeedval').textContent = $('speedval').textContent; };
-  psp.oninput = () => { $('speed').value = psp.value; $('speed').dispatchEvent(new Event('input')); showSpeedP(); };
+  psp.oninput = () => { if (+$('reelsec').value && fitOn()) { const r = $('reelsec'); r.value = 0; r.dispatchEvent(new Event('input', { bubbles: true })); $('hint').textContent = 'Length: free, so the speed sets the pace now (set a length again in the rec tab).'; }      // (with a length the painting is timed to it, and the slider would only change how the brushes move)
+    $('speed').value = psp.value; $('speed').dispatchEvent(new Event('input')); showSpeedP(); };
   $('speed').addEventListener('input', showSpeedP); new MutationObserver(showSpeedP).observe($('speedval'), { childList: true, characterData: true, subtree: true }); showSpeedP();
   $('phgo').onclick = () => { if ($('restart').disabled) $('hint').textContent = 'Pick a picture, a photo or the camera first.'; else $('restart').click(); };
   const goOn = () => $('phgo').classList.toggle('off', $('restart').disabled);
@@ -15136,7 +15145,7 @@ async function open3D(file) {
   $('hint').textContent = 'Opening the 3D viewer…'; loading('3d');
   try {
     if (location.protocol === 'file:') throw new Error('the 3D input needs the page opened from a web address (a host, or a local server), not from the disk');
-    const V = await import('./viewer3d.js?v=4.52.0');
+    const V = await import('./viewer3d.js?v=4.52.1');
     stopLive();
     LIVE.view3d = await V.open(file, stage);
   } catch (e) { loading(false); $('hint').textContent = `Couldn't open that 3D file (${e.message}).`; return; }
