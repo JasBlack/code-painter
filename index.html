@@ -356,7 +356,7 @@
   body.phone #phone { display: flex; flex-direction: column; gap: 8px; flex: none; margin: 0 -8px; }
   #phtop .phbar { display: flex; align-items: center; gap: 6px; height: 38px; }
   #phtop .phled { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); margin: 0 4px 0 2px; }
-  #phtop .phbrand { font: 800 15px 'Archivo', sans-serif; letter-spacing: .32em; color: var(--text); white-space: nowrap; }
+  #phtop .phbrand { font: 800 13px 'Archivo', sans-serif; letter-spacing: .2em; color: var(--text); white-space: nowrap; }
   #phtop .phsp { flex: 1; }
   .prow[hidden] { display: none !important; }
   #phtop .prow, #phone .prow { display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -557,8 +557,8 @@
   header .hr .jb-eye-key svg { width: 25px; height: 25px; }
   header .hr .sel { height: 34px; }
   #phone .pgo { padding: 0 11px; font-size: 11px; }
-  #phguide { font: 700 15px 'IBM Plex Mono', monospace; }
-  @media (max-width: 400px) { #phtop .phbar { gap: 5px; } #phtop .phbrand { font-size: 13px; letter-spacing: .2em; } }
+  #phtop .phbar #phguide { width: auto; padding: 0 10px; font: 500 10px 'IBM Plex Mono', monospace; letter-spacing: normal; }
+  @media (max-width: 400px) { #phtop .phbar { gap: 5px; } }
   #phtop .phled { flex: none; }
 
 </style>
@@ -824,7 +824,7 @@
   <div id="phtop" aria-label="Phone header">
     <div class="phbar">
       <i class="phled"></i><b class="phbrand">PAINT</b><span class="phsp"></span>
-      <button type="button" class="pkey pico" id="phguide" title="How it works (guide)" aria-label="Guide: how it works">?</button>
+      <button type="button" class="pkey" id="phguide" title="How it works (guide)" aria-label="Guide: how it works">guide</button>
       <button type="button" class="pkey pico" id="phfull" title="Full screen" aria-label="Full screen"><svg width="15" height="15" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 5V1h4M9 1h4v4M1 9v4h4M13 9v4H9"/></svg></button>
       <button type="button" class="pkey pico" id="phtheme" title="Light / dark" aria-label="Light or dark"><svg width="15" height="15" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="7" cy="7" r="5.5"/><path d="M7 1.5v11A5.5 5.5 0 0 0 7 1.5z" fill="currentColor"/></svg></button>
       <span class="jb-menu-wrap">
