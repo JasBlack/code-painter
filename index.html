@@ -492,9 +492,13 @@
   /* the header's right side keeps its content's width (the eye key made it a little wider than the console's right
      column on some windows): the transport moves left a little only when it must, never over the right side */
   header { grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr); }
-  /* the phone: the bare eye at the right end of the title bar; on a narrow phone the title tightens to make room */
-  #phtop .jb-eye-btn { width: 24px; height: 24px; }
-  @media (max-width: 400px) { #phtop .phbar { gap: 5px; } #phtop .phbrand { font-size: 13px; letter-spacing: .2em; } #phtop .phbar .pico.ptxt { padding: 0 9px; } }
+  /* the phone: the eye in a key like its neighbours at the right end of the title bar (guide is a "?" key there to
+     make room); on a narrow phone the title tightens a little */
+  #phtop .jb-eye-btn { width: 38px; height: 36px; border-radius: 11px; border: 1px solid var(--keyline); background: var(--key); box-shadow: 0 2px 0 var(--keyshadow); -webkit-tap-highlight-color: transparent; }
+  #phtop .jb-eye-btn:active { transform: translateY(1px); box-shadow: none; }
+  #phtop .jb-eye-btn svg { width: 24px; height: 24px; }
+  #phguide { font: 700 15px 'IBM Plex Mono', monospace; }
+  @media (max-width: 400px) { #phtop .phbar { gap: 5px; } #phtop .phbrand { font-size: 13px; letter-spacing: .2em; } }
   #phtop .phled { flex: none; }
 
 </style>
@@ -759,7 +763,7 @@
   <div id="phtop" aria-label="Phone header">
     <div class="phbar">
       <i class="phled"></i><b class="phbrand">CODE PAINTER</b><span class="phsp"></span>
-      <a class="pkey pico ptxt" id="phguide" href="https://github.com/JasBlack/code-painter/blob/main/docs/GUIDE.md" target="_blank" rel="noopener" title="How it works">guide</a>
+      <a class="pkey pico" id="phguide" href="https://github.com/JasBlack/code-painter/blob/main/docs/GUIDE.md" target="_blank" rel="noopener" title="How it works (guide)" aria-label="Guide: how it works">?</a>
       <button type="button" class="pkey pico" id="phfull" title="Full screen" aria-label="Full screen"><svg width="15" height="15" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 5V1h4M9 1h4v4M1 9v4h4M13 9v4H9"/></svg></button>
       <button type="button" class="pkey pico" id="phtheme" title="Light / dark" aria-label="Light or dark"><svg width="15" height="15" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="7" cy="7" r="5.5"/><path d="M7 1.5v11A5.5 5.5 0 0 0 7 1.5z" fill="currentColor"/></svg></button>
       <span class="jb-menu-wrap">
