@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>/* iPhone / iPad: no zoom-in when a text box or list is tapped (pinch-zoom still works there), so they can use the same small type as the rest */if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)){var vm=document.querySelector("meta[name=viewport]");if(vm&&!/maximum-scale/.test(vm.content))vm.content+=",maximum-scale=1"}</script>
-<title>Code Painter - JAS.BLACK</title>
+<title>Paint - JAS.BLACK</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="JAS.BLACK">
-<meta property="og:title" content="Code Painter - JAS.BLACK">
+<meta property="og:title" content="Paint - JAS.BLACK">
 <meta property="og:description" content="Paint any picture in code: every stroke is a line of code, written live as it paints. Free, in your browser.">
 <meta property="og:url" content="https://paint.jas.black/">
 <meta property="og:image" content="https://paint.jas.black/og-image.jpg">
@@ -16,7 +16,7 @@
 <meta property="og:image:alt" content="Paint: paint any image, video or live feed in code, one stroke at a time. A painted portrait of a horned figure on violet">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://paint.jas.black/og-image.jpg">
-<meta name="twitter:title" content="Code Painter - JAS.BLACK">
+<meta name="twitter:title" content="Paint - JAS.BLACK">
 <meta name="twitter:description" content="Paint any picture in code: every stroke is a line of code, written live as it paints. Free, in your browser.">
 <meta property="og:image:type" content="image/jpeg">
 <link rel="icon" href="favicon.ico" sizes="32x32">
@@ -25,7 +25,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#0f0f13">
-<meta name="apple-mobile-web-app-title" content="Code Painter">
+<meta name="apple-mobile-web-app-title" content="Paint">
 <meta name="description" content="Drop in any picture and watch it painted in code, stroke by stroke. Add a song and the painting follows it. Everything runs in your browser.">
 <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -569,7 +569,7 @@
 
 <header>
   <div class="hl">
-    <div style="display: flex; align-items: baseline; gap: 9px"><span class="brand">CODE PAINTER</span><span class="brand-ver" id="appver"></span></div>
+    <div style="display: flex; align-items: baseline; gap: 9px"><span class="brand">PAINT</span><span class="brand-ver" id="appver"></span></div>
     <div id="uimode" class="seg tight" role="group" aria-label="Controls" title="easy: four simple steps and six ready-made looks · console: every control"><button data-m="easy">easy</button><button data-m="console">console</button></div>
     <div class="status" aria-label="Status">
       <span><i class="led" id="ledlive"></i><span class="lbl">live</span></span>
@@ -593,7 +593,7 @@
   </div>
   <select id="layout" class="sel" aria-label="Frame" title="The frame: 16:9 (1920×1080) · 9:16 reels / shorts / tiktok (1080×1920) · 4:5 feed post (1080×1350) · 1:1 square (1080×1080)"><option value="landscape">16:9</option><option value="vertical">9:16</option><option value="portrait">4:5</option><option value="square">1:1</option></select>
   <select id="uiscale" class="sel" aria-label="Size of the controls" title="The size of the controls (buttons, text, panels): smaller leaves more room for the painting. auto: smaller on a smaller window" style="width: auto"><option value="auto" selected>ui auto</option><option value="0.7">ui 70%</option><option value="0.8">ui 80%</option><option value="0.9">ui 90%</option><option value="1">ui 100%</option><option value="1.1">ui 110%</option></select>
-  <button id="guidebtn" class="key" type="button" title="How Code Painter works: the short guide" aria-label="Guide">guide</button>
+  <button id="guidebtn" class="key" type="button" title="How Paint works: the short guide" aria-label="Guide">guide</button>
   <button id="deckbtn" class="key ico" title="Hide / show the panels under the painting (more room for it) · key: H" aria-label="Hide or show the bottom panels"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1" y="1" width="12" height="12" rx="1.5"/><path d="M1 9.5h12"/></svg></button>
   <button id="fullscreen" class="key ico" title="Full screen (Esc to leave)" aria-label="Full screen"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 5V1h4M9 1h4v4M13 9v4H9M5 13H1V9"/></svg></button>
   <button id="uitheme" class="key ico" title="Light / dark" aria-label="Light or dark"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="7" cy="7" r="5.5"/><path d="M7 1.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg></button>
@@ -823,7 +823,7 @@
 <section class="centre">
   <div id="phtop" aria-label="Phone header">
     <div class="phbar">
-      <i class="phled"></i><b class="phbrand">CODE PAINTER</b><span class="phsp"></span>
+      <i class="phled"></i><b class="phbrand">PAINT</b><span class="phsp"></span>
       <button type="button" class="pkey pico" id="phguide" title="How it works (guide)" aria-label="Guide: how it works">?</button>
       <button type="button" class="pkey pico" id="phfull" title="Full screen" aria-label="Full screen"><svg width="15" height="15" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 5V1h4M9 1h4v4M1 9v4h4M13 9v4H9"/></svg></button>
       <button type="button" class="pkey pico" id="phtheme" title="Light / dark" aria-label="Light or dark"><svg width="15" height="15" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="7" cy="7" r="5.5"/><path d="M7 1.5v11A5.5 5.5 0 0 0 7 1.5z" fill="currentColor"/></svg></button>
@@ -1074,7 +1074,7 @@
     </div>
   </div>
   <div class="panel outp">
-    <div class="ttl"><b>out</b><span style="display: flex; align-items: center; gap: 6px"><button type="button" class="mini" id="perfwin" title="Performance window: the stage alone in its own window — drag it to any monitor or projector, resize it, double-click it (or press F) for full screen. Choose paint or +code for a clean picture">window</button><a class="mini" id="getlocal" href="download/code-painter-local.zip" download title="Resolume — the painting and its code out as Syphon / Spout sources, and Syphon / Spout in as a live input — needs the local version: a free download for Mac and Windows. Unzip it and double-click start">resolume ↓</a><button type="button" class="mini" id="sendon" title="Send the painting live to Resolume (or any VJ app): a Syphon source on a Mac, a Spout source on Windows, called Code Painter. Start the bridge app first: send → send-to-resolume in the studio's folder">send</button><button type="button" class="mini" id="sendcode" title="Send the code too, as its own source (Code Painter code): white and coloured text on black, to layer over the painting in Resolume with Add or Screen">code</button><button type="button" class="mini" id="sendsize" data-v="paint" title="The size sent (click to change): paint = the painting's own shape, 1920 on its long side · 16:9 = 1920×1080 · 9:16 = 1080×1920 · 1:1 = 1080×1080 (the painting fitted in, black around it)">paint</button></span></div>
+    <div class="ttl"><b>out</b><span style="display: flex; align-items: center; gap: 6px"><button type="button" class="mini" id="perfwin" title="Performance window: the stage alone in its own window — drag it to any monitor or projector, resize it, double-click it (or press F) for full screen. Choose paint or +code for a clean picture">window</button><a class="mini" id="getlocal" href="download/code-painter-local.zip" download title="Resolume — the painting and its code out as Syphon / Spout sources, and Syphon / Spout in as a live input — needs the local version: a free download for Mac and Windows. Unzip it and double-click start">resolume ↓</a><button type="button" class="mini" id="sendon" title="Send the painting live to Resolume (or any VJ app): a Syphon source on a Mac, a Spout source on Windows, called Code Painter (the bridge's name for it). Start the bridge app first: send → send-to-resolume in the studio's folder">send</button><button type="button" class="mini" id="sendcode" title="Send the code too, as its own source (Paint code): white and coloured text on black, to layer over the painting in Resolume with Add or Screen">code</button><button type="button" class="mini" id="sendsize" data-v="paint" title="The size sent (click to change): paint = the painting's own shape, 1920 on its long side · 16:9 = 1920×1080 · 9:16 = 1080×1920 · 1:1 = 1080×1080 (the painting fitted in, black around it)">paint</button></span></div>
     <div class="row"><span class="lbl olbl">save</span>
       <button id="savecode" class="key" disabled title="Save the painting as a standalone HTML program">code</button>
       <button id="savesvg" class="key" disabled title="Vector file: prints sharp at any size">svg</button>
@@ -1614,7 +1614,7 @@ window.MP4REC = (() => {
 <script>
 'use strict';
 // ─────────────────────────────────────────────────────────────
-//  Code Painter by JAS.BLACK — studio. Version 4.50.0 (see CHANGELOG.md in the release zip).
+//  Paint by JAS.BLACK — studio. Version 4.51.0 (see CHANGELOG.md in the release zip).
 //  Auto-paint: any image -> painter-worker.js rebuilds it shape by shape;
 //              every shape is a line of code (E/B/T/R/S calls on a tiny runtime).
 //  Replay:     a hand-coded piece (recreate/pieces/sNN.js) re-run op by op in
@@ -1632,7 +1632,7 @@ const stage = $('stage'), STAGE_X = stage.getContext('2d');
 let X = STAGE_X;      // (pointed at the send canvas while the painting is drawn there: see SEND)
 const MONO = '"Cascadia Mono", Consolas, "SF Mono", Menlo, monospace';
 // the stage colours (neon mono: green + purple on near-black; the toolbar uses the same colours via CSS)
-const APP_VERSION = '4.50.0', FOOTER = `Code Painter by Jas Black`;
+const APP_VERSION = '4.51.0', FOOTER = `Paint by Jas Black`;
 { const v = document.getElementById('appver'); if (v) v.textContent = 'v' + APP_VERSION; } // shown while the title is hovered
 const THEMES = {
   neon: { bg: '#0b0b0c', panel: '#141517', panel2: '#0f1011', line: '#26272a', fg: '#ececf0', dim: '#6f6f7a', accent: '#39ff88', accent2: '#8b6cff',
@@ -3248,7 +3248,7 @@ function endlessView(scale) {
 
 // ── exported programs ────────────────────────────────────────
 function wrapper(body) {
-  return `<!doctype html>\n<title>${S.name} — Code Painter by JAS.BLACK</title>\n<style>html,body{margin:0;height:100%;background:#000;display:grid;place-items:center}canvas{max-width:100vw;max-height:100vh}</style>\n<canvas id="c" width="${S.out ? S.out.width : 0}" height="${S.out ? S.out.height : 0}"></canvas>\n<script>\nconst c = document.getElementById('c').getContext('2d');\n${SHP.RUNTIME}\n${body}\n<\/script>\n`;
+  return `<!doctype html>\n<title>${S.name} — Paint by JAS.BLACK</title>\n<style>html,body{margin:0;height:100%;background:#000;display:grid;place-items:center}canvas{max-width:100vw;max-height:100vh}</style>\n<canvas id="c" width="${S.out ? S.out.width : 0}" height="${S.out ? S.out.height : 0}"></canvas>\n<script>\nconst c = document.getElementById('c').getContext('2d');\n${SHP.RUNTIME}\n${body}\n<\/script>\n`;
 }
 // the list of draw calls, as code (readable text or packed)
 function callList() {
@@ -3333,7 +3333,7 @@ function FRAME(t) {
 }`;
   let player = o.animate ? playerJS(o.player) : 'bg();for(const f of P)f();SHOW();';
   player = player.replace('while(i<n&&i<N)P[i++]();', 'while(i<n&&i<N)GO(i++,t);FRAME(t);').replace('while(i<N)P[i++]();return', 'DONE();while(i<N)P[i++]();SHOW();return').replace('if(i<N)raf=', 'if(i<N||LIVE.length)raf=').replace(/\bbg\(BG\)/g, 'bg()');
-  const head = `<!doctype html>\n<meta charset="utf-8">\n<title>${S.name} — Code Painter by JAS.BLACK</title>\n<style>html,body{margin:0;height:100%;background:#000;display:grid;place-items:center}canvas{max-width:100vw;max-height:100vh}</style>\n<canvas id="c" width="${W}" height="${H}"></canvas>\n`;
+  const head = `<!doctype html>\n<meta charset="utf-8">\n<title>${S.name} — Paint by JAS.BLACK</title>\n<style>html,body{margin:0;height:100%;background:#000;display:grid;place-items:center}canvas{max-width:100vw;max-height:100vh}</style>\n<canvas id="c" width="${W}" height="${H}"></canvas>\n`;
   // (the real-paint engines are most of the runtime: a program with no watercolour / oil strokes leaves them out)
   let rt = main.slice(a, b);
   for (const [n, used, stub] of [['wc', list.some(q => WC_ST.has(q.st)), 'function wcLib() { return null; }'], ['oil', list.some(q => OIL_ST.has(q.st)), 'function oilLib() { return null; }']]) {
@@ -3376,7 +3376,7 @@ async function packedScripts(parts, song, bytes) {
   for (const t of parts) z.push(await deflate85(t));
   const zb = bytes ? await deflate85(bytes) : '';
   return `${song ? `<script>var SONG='${song}';<\/script>\n` : ''}<script>
-// Code Painter: this program's code is deflated below (to keep the file small); it unpacks itself and runs.
+// Paint: this program's code is deflated below (to keep the file small); it unpacks itself and runs.
 (async()=>{const A='${B85}',L=new Uint8Array(128);for(let i=0;i<85;i++)L[A.charCodeAt(i)]=i;
 const d=s=>{const n=+s.slice(0,s.indexOf(':')),t=s.slice(s.indexOf(':')+1),o=new Uint8Array(t.length/5*4);for(let i=0,j=0;i<t.length;i+=5){let v=0;for(let k=0;k<5;k++)v=v*85+L[t.charCodeAt(i+k)];o[j++]=v>>>24;o[j++]=v>>>16&255;o[j++]=v>>>8&255;o[j++]=v&255}return o.subarray(0,n)};
 const r=s=>new Response(new Blob([d(s)]).stream().pipeThrough(new DecompressionStream('deflate-raw'))),u=s=>r(s).text();
@@ -3793,7 +3793,7 @@ const recMode = () => $('recmode').value;       // offline (render, hq) | stage 
 // the record key: a dot and its word — the dot turns red while it records (or renders)
 const recKey = (on, word) => { const k = $('rec'); k.classList.toggle('on', on); k.innerHTML = `<i class="dot"></i>${word}`; };
 const recIdle = () => recKey(false, 'record');
-const recName = ext => `code-painter-${S.name.replace(/[^\w-]+/g, '_')}-${S.rec && S.rec.screen || S.recScreen ? 'full-interface' : document.body.dataset.layout + (DISPLAY === 'studio' ? '' : '-' + DISPLAY)}.${ext}`;
+const recName = ext => `paint-${S.name.replace(/[^\w-]+/g, '_')}-${S.rec && S.rec.screen || S.recScreen ? 'full-interface' : document.body.dataset.layout + (DISPLAY === 'studio' ? '' : '-' + DISPLAY)}.${ext}`;
 // (sound is recorded only while a song, a video's soundtrack or a live sound is driving the painting; otherwise the
 // video has no audio track at all)
 // the browser's own recorder (when the MP4 recorder can't run): MP4 wherever the browser can make one (Chrome, Edge,
@@ -12845,7 +12845,7 @@ function drawMouse(now) {
 // ═════════════════════════════════════════════════════════════
 //  The bridge to Resolume / VJ apps: the small app in send/ (Syphon on a Mac, Spout on Windows), over one local
 //  connection. Out: the painting (as the paint display shows it: frame, rim, the source under it) as the source
-//  "Code Painter", and (code on) its code as "Code Painter code". In: any Syphon / Spout source — Resolume's output,
+//  "Code Painter", and (code on) its code as "Code Painter code" (the names the bridge in the local zip gives them). In: any Syphon / Spout source — Resolume's output,
 //  another app — as a live input. Frames travel as JPEGs, at most two on their way per stream.
 // ═════════════════════════════════════════════════════════════
 const BRIDGE_URL = 'ws://127.0.0.1:8792';
@@ -13029,7 +13029,7 @@ function perfToggle() {
   const w = window.open('', 'cp-performance', 'popup,width=960,height=560');
   if (!w) { $('hint').textContent = 'The browser blocked the performance window: allow pop-ups for this site, then press window again.'; return; }
   const d = w.document;
-  d.open(); d.write(`<!doctype html><html><head><meta charset="utf-8"><title>Code Painter · performance</title><style>
+  d.open(); d.write(`<!doctype html><html><head><meta charset="utf-8"><title>Paint · performance</title><style>
     html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
     canvas { display: block; width: 100vw; height: 100vh; }
     body.idle { cursor: none; }
@@ -14075,7 +14075,7 @@ async function saveSheet() {
       x.fillStyle = '#6f7074'; x.font = `500 22px ${MONO}`; x.fillText(`${String(i).padStart(2, '0')}  ·  ${Math.max(1, Math.round(100 * stillAt(i, n)))}%`, px, py + ch + 32);
     });
     x.font = `600 22px ${MONO}`; x.fillStyle = '#6f7074'; x.textAlign = 'right';
-    x.fillText(`CODE PAINTER · JAS.BLACK — ${S.name}`, sheet.width - M, sheet.height - 40);
+    x.fillText(`PAINT · JAS.BLACK — ${S.name}`, sheet.width - M, sheet.height - 40);
     const b = await pngOf(sheet); download(b, `${safeName()}-sheet.png`); jbSaved();
     $('hint').textContent = `Saved the contact sheet: ${n} moments, ${sheet.width}×${sheet.height} (${(b.size / 1e6).toFixed(1)} MB).`;
   } catch (e) { $('hint').textContent = "Couldn't make the sheet: " + e.message; }
@@ -14164,8 +14164,8 @@ async function saveCover() {
     let size = Math.round(Math.min(W, H) * 0.095); x.font = `800 ${size}px Archivo, "Arial Black", sans-serif`;
     while (x.measureText(title).width > W - 2 * pad && size > 20) { size -= 2; x.font = `800 ${size}px Archivo, "Arial Black", sans-serif`; }
     x.fillStyle = '#f2f2ef'; x.textBaseline = 'alphabetic'; x.fillText(title, pad, base);
-    x.font = `600 ${Math.round(size * 0.3)}px "IBM Plex Mono", ${MONO}`; x.fillStyle = COL.accent; x.fillText('CODE PAINTER', pad, base - size * 1.05);
-    const cw = x.measureText('CODE PAINTER  ').width; x.fillStyle = COL.accent2; x.fillText('JAS.BLACK', pad + cw, base - size * 1.05);
+    x.font = `600 ${Math.round(size * 0.3)}px "IBM Plex Mono", ${MONO}`; x.fillStyle = COL.accent; x.fillText('PAINT', pad, base - size * 1.05);
+    const cw = x.measureText('PAINT  ').width; x.fillStyle = COL.accent2; x.fillText('JAS.BLACK', pad + cw, base - size * 1.05);
     const titled = await pngOf(c);
     download(clean, `${safeName()}-cover.png`); download(titled, `${safeName()}-cover-title.png`); jbSaved();
     $('hint').textContent = `Saved the cover, ${W}×${H}: clean and with its title (two PNGs).`;
@@ -14929,8 +14929,8 @@ for (const b of document.querySelectorAll('#presets [data-p]')) {
 }
 $('psave').onclick = () => {
   if (!Object.keys(PRESETS).length) { $('hint').textContent = 'No presets to save yet: store one first (store, then a letter).'; return; }
-  download(new Blob([JSON.stringify({ app: 'code-painter', presets: PRESETS }, null, 1)], { type: 'application/json' }), 'code-painter-presets.json');
-  $('hint').textContent = `Saved presets ${Object.keys(PRESETS).sort().join(' ')} to code-painter-presets.json.`;
+  download(new Blob([JSON.stringify({ app: 'code-painter', presets: PRESETS }, null, 1)], { type: 'application/json' }), 'paint-presets.json');
+  $('hint').textContent = `Saved presets ${Object.keys(PRESETS).sort().join(' ')} to paint-presets.json.`;
 };
 $('pload').onclick = () => $('pfile').click();
 // reset: every setting back to its default — the stored choices are cleared and the page starts again (presets A–D and
@@ -14943,7 +14943,7 @@ $('preset_reset').onclick = () => {
 };
 $('pfile').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  if (!/\.json$/i.test(f.name)) { const m = await readMeta(f); if (m) applyMeta(m, f.name); else $('hint').textContent = `${f.name} carries no settings: only pictures, videos, SVGs and code pages saved from Code Painter 4.25.3 on do.`; return; }
+  if (!/\.json$/i.test(f.name)) { const m = await readMeta(f); if (m) applyMeta(m, f.name); else $('hint').textContent = `${f.name} carries no settings: only pictures, videos, SVGs and code pages saved from Paint 4.25.3 on do.`; return; }
   try {
     const j = JSON.parse(await f.text()), P = j && j.presets; if (!P || typeof P !== 'object') throw new Error('not a presets file');
     const got = Object.keys(P).filter(k => /^[ABCD]$/.test(k) && P[k] && P[k].v);
@@ -15099,7 +15099,7 @@ async function open3D(file) {
   $('hint').textContent = 'Opening the 3D viewer…'; loading('3d');
   try {
     if (location.protocol === 'file:') throw new Error('the 3D input needs the page opened from a web address (a host, or a local server), not from the disk');
-    const V = await import('./viewer3d.js?v=4.50.0');
+    const V = await import('./viewer3d.js?v=4.51.0');
     stopLive();
     LIVE.view3d = await V.open(file, stage);
   } catch (e) { loading(false); $('hint').textContent = `Couldn't open that 3D file (${e.message}).`; return; }
@@ -15241,7 +15241,7 @@ window.STUDIO = { S, AU, OFF, VEC, WC, OIL, boltFire, BOLT, LDANCE, tagFile, rea
 <script>
 'use strict';
 // ─────────────────────────────────────────────────────────────
-//  Code Painter console: the controls' look.
+//  Paint console: the controls' look.
 //    - LED-ring knobs over the range inputs (drag up / down, scroll, arrow keys; double- or right-click resets; shift = fine)
 //    - right-click any setting (knob, slider, switch, menu, key, colour): back to how it was when the page opened
 //    - segmented switches and key grids built from <select data-seg> / <select data-keys>
@@ -15463,7 +15463,7 @@ window.STUDIO = { S, AU, OFF, VEC, WC, OIL, boltFire, BOLT, LDANCE, tagFile, rea
      The full guide is docs/GUIDE.md; this is the short version, with a link to it at the end. -->
 <dialog id="cpguide" class="cpguide" aria-labelledby="cpgTitle">
   <button type="button" class="cpg-close" id="cpgClose" aria-label="Close guide">×</button>
-  <span class="cpg-eye">CODE PAINTER / GUIDE</span>
+  <span class="cpg-eye">PAINT / GUIDE</span>
   <h1 id="cpgTitle">Every stroke is a line of code.<br>Watch it paint.</h1>
   <p><strong>Start:</strong> press <strong>try a demo</strong>, or <strong>open picture / video</strong> (or drop a file anywhere), or turn on the <strong>camera</strong>. Pick a <strong>look</strong> and a <strong>path</strong> (<em>free</em>, <em>one line</em>, <em>spiral out</em>, <em>top → bottom</em>), then record or save. Right-click any setting to put it back.</p>
   <h3>Sources</h3>

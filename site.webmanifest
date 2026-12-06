@@ -1,6 +1,6 @@
 {
-  "name": "Code Painter - JAS.BLACK",
-  "short_name": "Code Painter",
+  "name": "Paint - JAS.BLACK",
+  "short_name": "Paint",
   "description": "Paint any picture in code: every stroke is a line of code, written live as it paints.",
   "start_url": "./",
   "display": "standalone",
