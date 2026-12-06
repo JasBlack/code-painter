@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>/* iPhone / iPad: no zoom-in when a text box or list is tapped (pinch-zoom still works there), so they can use the same small type as the rest */if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)){var vm=document.querySelector("meta[name=viewport]");if(vm&&!/maximum-scale/.test(vm.content))vm.content+=",maximum-scale=1"}</script>
 <title>Code Painter - JAS.BLACK</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="JAS.BLACK">
@@ -409,6 +410,46 @@
   #sheetBody .ttl { flex-wrap: wrap; white-space: normal; row-gap: 6px; } #sheetBody .ttl > span { flex-wrap: wrap; overflow: visible; }      /* (a panel's row of keys wraps rather than runs off the phone) */
   #sheetBody .row { flex-wrap: wrap !important; } #sheetBody .ph { white-space: normal; height: auto; padding: 8px 10px; }
   body.phone.easy #recmode, body.phone.easy .presets { display: revert !important; }
+  /* ── phone, tidied (as in Fault): keys 34 px with 10-11 px type, no oversized text ── */
+  #phtop .pkey, #phone .pkey { height: 34px; padding: 0 12px; border-radius: 9px; font-size: 10.5px; gap: 6px; }
+  #phtop .pmain { font-size: 11px; }
+  #phtop .pico, #phone .pico { width: 34px; font-size: 13px; }
+  #phtop .phbar .pico { width: 32px; font-size: 15px; }
+  #phtop .dot { width: 7px; height: 7px; }
+  #phone .pgo { padding: 0 11px; font-size: 10.5px; }
+  #phone .plbl { font-size: 10px; }
+  #phone output { font-size: 11px; width: 36px; }
+  #phone .psel, #phone input.psel { height: 34px; border-radius: 9px; font-size: 11px; }
+  #phone .pgrid button { height: 40px; border-radius: 9px; font-size: 10.5px; }
+  #phone .pseg { border-radius: 10px; }
+  #phone .pseg button { height: 28px; font-size: 10.5px; }
+  /* looks: only the six chosen looks (every style has its own tab) */
+  #phone .plbl2:has(+ #phstyles), #phstyles { display: none !important; }
+  /* the studio's own panels in the sheet: a smaller scale; keys with the label in the middle, the LED beside it */
+  #sheetBody > .panel { zoom: 1.12; }
+  #sheetBody > .playlist, #sheetBody > .vtl { zoom: 1.12; }
+  #sheetBody .key { height: 30px; align-items: center; padding: 0 9px; gap: 0; }
+  #sheetBody .key .led { position: static; margin: 0 5px 0 0; flex: none; }
+  #sheetBody .row { gap: 6px; row-gap: 8px; align-items: center; }
+  #sheetBody .row > .key, #sheetBody .row > .seg { flex: 1 1 auto; justify-content: center; }
+  #sheetBody .row > .seg button { flex: 1; justify-content: center; }
+  #sheetBody .row > .lbl { flex: 0 0 100% !important; margin: 4px 0 -2px; }
+  #sheetBody #livein { flex: 1 1 100% !important; width: auto !important; }
+  #sheetBody > #presets.sec-on { flex-wrap: wrap !important; gap: 6px; }
+  /* out: one block per line - save, code, posts, more - each label over its keys */
+  #sheetBody .outp .row > .olbl { flex: 0 0 100%; }
+  #sheetBody .outp .ochips { display: contents; }
+  /* music: the song keys, then the paint mode, then the knobs and switches in even rows */
+  #sheetBody .music .row > .sel { flex: 1 1 30%; }
+  #sheetBody .music .row > .kn { flex: 0 0 auto; margin: 0 4px; }
+  /* source: the playlist shows three slots on a phone (all ten stay on a computer and on the 1-0 keys) */
+  #sheetBody > #slots.sec-on { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; align-items: center; }
+  #sheetBody #slots > div:first-child { grid-column: 1 / -1; width: auto !important; }
+  #sheetBody #slots .slot:nth-of-type(n+4) { display: none; }
+  #sheetBody #slots .slot { width: auto; height: 46px; }
+  #sheetBody #slots > .spacer { display: none; }
+  #sheetBody #slots > :is(.seg, .kn) { grid-column: span 2; justify-self: start; }
+  #sheetBody #slots > .kn { grid-column: span 1; justify-self: center; }
   /* pop-ups (signal, grade, text…) on a phone: docked over the painting, full width, scrolling inside — the sheet under them stays in reach */
   body.phone .gradepop { position: fixed !important; left: 8px !important; right: 8px !important; top: max(8px, env(safe-area-inset-top)) !important; bottom: auto !important; width: auto !important; max-width: none !important; max-height: calc(100dvh - var(--sheet, 46dvh) - 16px); min-height: 160px; overflow-y: auto; overscroll-behavior: contain; zoom: 1.12; z-index: 60; }
   body.phone .gradepop .gp-h { position: sticky; top: -12px; z-index: 1; background: var(--panel); }
