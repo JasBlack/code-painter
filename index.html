@@ -540,6 +540,9 @@
   /* phone header keys: Growth's size (32 px tiles, the eye 24 px inside) */
   #phtop .phbar .pkey { height: 32px; border-radius: 9px; }
   #phtop .phbar .pico { width: 32px; font-size: 14px; }
+  /* the icon keys draw their SVG at the family size (14 px, as in Fault and Growth): no side padding to squeeze it */
+  #phtop .phbar .pico { padding: 0; }
+  #phtop .phbar .pico svg { flex: none; width: 14px; height: 14px; }
   #phtop .jb-eye-btn { width: 32px; height: 32px; padding: 0; border-radius: 9px; border: 1px solid var(--keyline); background: var(--key); box-shadow: 0 2px 0 var(--keyshadow); -webkit-tap-highlight-color: transparent; }
   #phtop .jb-eye-btn:active { transform: translateY(1px); box-shadow: none; }
   #phtop .jb-eye-btn svg { width: 24px; height: 24px; }
@@ -590,6 +593,7 @@
   </div>
   <select id="layout" class="sel" aria-label="Frame" title="The frame: 16:9 (1920×1080) · 9:16 reels / shorts / tiktok (1080×1920) · 4:5 feed post (1080×1350) · 1:1 square (1080×1080)"><option value="landscape">16:9</option><option value="vertical">9:16</option><option value="portrait">4:5</option><option value="square">1:1</option></select>
   <select id="uiscale" class="sel" aria-label="Size of the controls" title="The size of the controls (buttons, text, panels): smaller leaves more room for the painting. auto: smaller on a smaller window" style="width: auto"><option value="auto" selected>ui auto</option><option value="0.7">ui 70%</option><option value="0.8">ui 80%</option><option value="0.9">ui 90%</option><option value="1">ui 100%</option><option value="1.1">ui 110%</option></select>
+  <button id="guidebtn" class="key" type="button" title="How Code Painter works: the short guide" aria-label="Guide">guide</button>
   <button id="deckbtn" class="key ico" title="Hide / show the panels under the painting (more room for it) · key: H" aria-label="Hide or show the bottom panels"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1" y="1" width="12" height="12" rx="1.5"/><path d="M1 9.5h12"/></svg></button>
   <button id="fullscreen" class="key ico" title="Full screen (Esc to leave)" aria-label="Full screen"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 5V1h4M9 1h4v4M13 9v4H9M5 13H1V9"/></svg></button>
   <button id="uitheme" class="key ico" title="Light / dark" aria-label="Light or dark"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="7" cy="7" r="5.5"/><path d="M7 1.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg></button>
@@ -820,7 +824,7 @@
   <div id="phtop" aria-label="Phone header">
     <div class="phbar">
       <i class="phled"></i><b class="phbrand">CODE PAINTER</b><span class="phsp"></span>
-      <a class="pkey pico" id="phguide" href="https://github.com/JasBlack/code-painter/blob/main/docs/GUIDE.md" target="_blank" rel="noopener" title="How it works (guide)" aria-label="Guide: how it works">?</a>
+      <button type="button" class="pkey pico" id="phguide" title="How it works (guide)" aria-label="Guide: how it works">?</button>
       <button type="button" class="pkey pico" id="phfull" title="Full screen" aria-label="Full screen"><svg width="15" height="15" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 5V1h4M9 1h4v4M1 9v4h4M13 9v4H9"/></svg></button>
       <button type="button" class="pkey pico" id="phtheme" title="Light / dark" aria-label="Light or dark"><svg width="15" height="15" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="7" cy="7" r="5.5"/><path d="M7 1.5v11A5.5 5.5 0 0 0 7 1.5z" fill="currentColor"/></svg></button>
       <span class="jb-menu-wrap">
@@ -15453,6 +15457,51 @@ window.STUDIO = { S, AU, OFF, VEC, WC, OIL, boltFire, BOLT, LDANCE, tagFile, rea
     el.hidden = false; el.classList.remove('out');
     clearTimeout(tagT); tagT = setTimeout(() => { el.classList.add('out'); setTimeout(() => { el.hidden = true; }, 300); }, 9000);
   };
+})();
+</script>
+<!-- the guide: opens on the page (the ? key on phones, guide on desktops), in the family's field-notes card as in Fault.
+     The full guide is docs/GUIDE.md; this is the short version, with a link to it at the end. -->
+<dialog id="cpguide" class="cpguide" aria-labelledby="cpgTitle">
+  <button type="button" class="cpg-close" id="cpgClose" aria-label="Close guide">×</button>
+  <span class="cpg-eye">CODE PAINTER / FIELD NOTES</span>
+  <h1 id="cpgTitle">Every stroke is a line of code.<br>Watch it paint.</h1>
+  <p><strong>Start:</strong> press <strong>try a demo</strong>, or <strong>open picture / video</strong> (or drop a file anywhere), or turn on the <strong>camera</strong>. Pick a <strong>look</strong> and a <strong>path</strong> (<em>free</em>, <em>one line</em>, <em>spiral out</em>, <em>top → bottom</em>), then record or save. Right-click any setting to put it back.</p>
+  <h3>Sources</h3>
+  <p><strong>Pictures</strong>: drop several to make a playlist. <strong>Videos</strong> are repainted live, frame by frame; <em>video sound</em> chooses off, keep, or music (it drives the painting). <strong>Live</strong>: the camera, a shared screen or a 3D model. <strong>Text</strong>: type a word and it's painted.</p>
+  <h3>Styles</h3>
+  <p>48 styles in five tabs: <strong>paint</strong>, <strong>draw</strong>, <strong>graphic</strong>, <strong>craft</strong> and <strong>3d</strong>. Tick several and every stroke picks one; the <em>mix bar</em> under them sets how much each one paints. The 3D styles and oil, acrylic and knife are lit: drag the <em>light pad</em>. Glass, lens and crystal bend the picture behind them.</p>
+  <h3>Music</h3>
+  <p>Load a song, pick a <strong>demo ♪</strong> or use live sound. <strong>hits</strong>: strokes land on the hits. <strong>flow</strong>: the painting follows the song's energy. <strong>sections</strong>: drops paint bolder, breaks calmer. The <em>speed</em> slider sets how much of the song the painting takes; at ×3 the last stroke lands at the song's end.</p>
+  <h3>Record and save</h3>
+  <p><strong>⏺ render</strong> starts the run again and renders it frame by frame, perfectly smooth, up to 4K. <strong>⏺ live</strong> records in real time. <strong>⬇ code</strong> saves a small web page that paints the picture again by itself. Also <strong>svg</strong>, <strong>png</strong> up to 8K, stills and a contact sheet. <strong>stop-motion</strong> paints a clip as separate drawings, like hand-made animation.</p>
+  <p><strong>Keys:</strong> <strong>H</strong> hides the panels under the painting for more room. In the painting's own window, <strong>F</strong> is full screen.</p>
+  <p><strong>Tips:</strong> a portrait or a clear subject paints best. Fewer strokes for bold, graphic pictures; more (or <em>hq</em>) for detail. To make the music obvious, turn <em>amount</em> up and pick oil or gold.</p>
+  <p class="cpg-small">Everything runs in your browser and nothing is uploaded. Every control has its own description when you hover it. <a href="https://github.com/JasBlack/code-painter/blob/main/docs/GUIDE.md" target="_blank" rel="noopener">The full guide</a> covers every panel.</p>
+</dialog>
+<style>
+  .cpguide{max-width:610px;width:90vw;max-height:85vh;max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;border:1px solid var(--keyline);border-radius:12px;background:var(--panel);color:var(--text);padding:32px;box-shadow:0 12px 50px rgba(0,0,0,.45);font:11px/1.8 'IBM Plex Mono',ui-monospace,monospace;text-align:left}
+  .cpguide::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+  .cpguide .cpg-eye{display:block;font-size:9px;letter-spacing:.12em;color:var(--dim)}
+  .cpguide h1{font:800 26px/1.2 Archivo,system-ui,sans-serif;letter-spacing:-.03em;margin:10px 0 18px}
+  .cpguide h3{color:var(--accent2);font-size:11px;font-weight:600;margin:18px 0 4px}
+  .cpguide p{margin:0 0 10px;color:var(--dim)}
+  .cpguide strong{color:var(--text);font-weight:600}
+  .cpguide em{color:var(--text);font-style:italic}
+  .cpguide .cpg-small{font-size:9.5px;line-height:1.7;margin-top:16px}
+  .cpguide a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+  .cpg-close{position:sticky;top:0;float:right;margin:-18px -18px 0 8px;z-index:2;width:32px;height:32px;padding:0;border-radius:9px;border:1px solid var(--keyline);background:var(--key);color:var(--text);font:19px/1 'IBM Plex Mono',monospace;cursor:pointer;box-shadow:0 2px 0 var(--keyshadow)}
+  .cpg-close:focus:not(:focus-visible){outline:none}
+  header .hr #guidebtn{height:34px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;font-size:10px}
+  @media (max-width:600px){.cpguide{width:calc(100vw - 24px);max-width:none;padding:24px 20px}.cpg-close{margin:-12px -8px 0 8px}.cpguide h1{font-size:22px}}
+</style>
+<script>
+(() => {
+  const d = document.getElementById('cpguide');
+  const open = (e) => { if (e) e.preventDefault(); if (!d.open) { d.showModal(); d.scrollTop = 0; } };
+  document.getElementById('cpgClose').onclick = () => d.close();
+  d.addEventListener('click', (e) => { if (e.target === d) d.close(); });            // a click on the dark around it
+  d.addEventListener('keydown', (e) => { if (e.key !== 'Escape') e.stopPropagation(); }); // the tool's shortcuts stay quiet
+  for (const id of ['phguide', 'guidebtn']) { const k = document.getElementById(id); if (k) k.addEventListener('click', open); }
 })();
 </script>
 </body>
