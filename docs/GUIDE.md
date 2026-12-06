@@ -18,6 +18,8 @@ When you want more control, switch to **console** (top left).
 
 **More room for the painting** (top right): **ui** sets the size of the controls (*auto* makes them smaller on a smaller window, or pick 70–110%), and the panel button (or the **H** key) hides the panels under the painting.
 
+**Top right, last:** **updates** (leave your email to hear when a new tool or a big Code Painter update comes out; it goes to jas.black, nothing else), **support** (Code Painter is free: a tip on Ko-fi) and the eye, which opens jas.black. On a phone they sit in a small row under the title. Now and then, after you save a recording or a picture, a note asks you to tag **@jas___black** if you post it.
+
 ---
 
 ## Easy mode and console

@@ -448,6 +448,57 @@
   .panel.outp .row:has(.ochips) { flex-wrap: wrap; gap: 5px; }
   .panel.outp .ochips { gap: 5px; }
 
+  /* ── JAS.BLACK family links (updates sign-up, support, the eye): the family's reference, on this console's own variables ── */
+  .jb-links{display:inline-flex;align-items:center;gap:8px;flex:none}
+  .jb-key{font:500 9px 'IBM Plex Mono',ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--text,#e4e4e1);background:var(--key,#222326);border:1px solid var(--keyline,#303135);border-bottom:2px solid var(--keyshadow,#070708);border-radius:6px;padding:5px 9px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;cursor:pointer;text-decoration:none;line-height:1}
+  .jb-key:hover{border-color:var(--muted,#6f7074)}
+  .jb-key:active,.jb-key[aria-expanded=true]{transform:translateY(1px);border-bottom-width:1px;margin-bottom:1px}
+  .jb-key:focus-visible,.jb-eye:focus-visible{outline:2px solid #8b6cff;outline-offset:2px}
+  .jb-key svg{width:11px;height:11px;flex:none}
+  .jb-upd svg{color:#39ff88}
+  .jb-sup svg{color:#ff5fa2}
+  .jb-eye{display:inline-block;width:24px;height:24px;flex:none}
+  .jb-eye svg{width:100%;height:100%;overflow:visible;display:block}
+  .jbe-arms{transform-box:view-box;transform-origin:32px 32px;animation:jbe-turn 24s linear infinite}
+  .jbe-arm{transform-box:view-box;transform-origin:32px 17px;animation:jbe-sway 4.4s ease-in-out infinite}
+  .jbe-arms>g:nth-child(2) .jbe-arm{animation-delay:-.7s}.jbe-arms>g:nth-child(3) .jbe-arm{animation-delay:-1.5s}
+  .jbe-arms>g:nth-child(4) .jbe-arm{animation-delay:-2.2s}.jbe-arms>g:nth-child(5) .jbe-arm{animation-delay:-2.9s}.jbe-arms>g:nth-child(6) .jbe-arm{animation-delay:-3.7s}
+  .jbe-glow{transform-box:view-box;transform-origin:32px 32px;animation:jbe-glow 4.4s ease-in-out infinite}
+  @keyframes jbe-turn{to{transform:rotate(360deg)}}
+  @keyframes jbe-sway{0%,100%{rotate:-9deg}50%{rotate:9deg}}
+  @keyframes jbe-glow{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:.85;transform:scale(1.12)}}
+  @media (prefers-reduced-motion:reduce){.jbe-arms,.jbe-arm,.jbe-glow{animation:none}}
+  .jb-upd-wrap{position:relative;display:inline-flex}
+  .jb-pop{position:absolute;top:calc(100% + 10px);right:-40px;z-index:1000;width:min(300px,calc(100vw - 32px));background:var(--panel,#18191b);border:1px solid var(--line,#26272a);border-radius:12px;padding:14px;box-shadow:0 14px 40px rgba(0,0,0,.45);text-align:left;font-family:'IBM Plex Mono',ui-monospace,monospace}
+  .jb-pop[hidden]{display:none}
+  .jb-pop-h{display:block;font:800 13px 'Archivo',system-ui,sans-serif;color:var(--text,#e4e4e1);margin:0 0 4px;letter-spacing:0;text-transform:none}
+  .jb-pop-p{font-size:11px;line-height:1.5;color:var(--muted,#8a8b90);margin:0 0 10px;letter-spacing:0;text-transform:none}
+  .jb-pop-row{display:flex;gap:6px;margin:0}
+  .jb-pop-row input{flex:1;min-width:0;font:16px 'IBM Plex Mono',ui-monospace,monospace;color:var(--text,#e4e4e1);background:var(--well,#141517);border:1px solid var(--keyline,#303135);border-radius:6px;padding:7px 9px}
+  .jb-pop-row input::placeholder{font-size:11px;color:var(--muted,#6f7074)}
+  .jb-go{font:500 10px 'IBM Plex Mono',ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;background:#39ff88;color:#06140c;border:0;border-bottom:2px solid #1c9a55;border-radius:6px;padding:0 12px;cursor:pointer}
+  .jb-go:disabled{opacity:.5;cursor:default}
+  .jb-pop-note{font-size:9px;letter-spacing:.06em;color:var(--muted,#6f7074);margin:8px 0 0;text-transform:none}
+  .jb-pop-note.ok{color:#39ff88}.jb-pop-note.err{color:#ff8a8a}
+  .jb-tag{position:fixed;left:16px;bottom:16px;z-index:1000;max-width:min(360px,calc(100vw - 32px));display:flex;gap:10px;align-items:flex-start;background:var(--panel,#18191b);border:1px solid var(--line,#26272a);border-left:3px solid #8b6cff;border-radius:10px;padding:12px 12px 12px 14px;box-shadow:0 14px 40px rgba(0,0,0,.45);font:12px/1.5 'Archivo',system-ui,sans-serif;color:var(--text,#e4e4e1);transition:opacity .3s,transform .3s}
+  .jb-tag[hidden]{display:none}
+  .jb-tag.out{opacity:0;transform:translateY(8px)}
+  .jb-tag b{font-weight:800}
+  .jb-tag button{background:none;border:0;color:var(--muted,#8a8b90);font:14px/1 'IBM Plex Mono',monospace;cursor:pointer;padding:0 0 0 4px}
+  @media (max-width:560px){.jb-t{display:none}.jb-key{padding:6px 7px}}
+  /* the phone: a slim row of its own under the title bar, right-aligned; its pop-up hangs from the row's right edge */
+  /* the header's right side is never squeezed under the transport: it keeps its content's width (the transport moves
+     left a little only when it must); in the console on a smaller window the two keys go icon-only */
+  header { grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr); }
+  @media (max-width: 1500px) { body:not(.easy) header .jb-t { display: none; } body:not(.easy) header .jb-key { padding: 5px 7px; } }
+  @media (max-width: 1100px) { header .jb-t { display: none; } header .jb-key { padding: 5px 7px; } }
+  #phtop .phjb { display: flex; justify-content: flex-end; position: relative; margin: -2px 0 -2px; }
+  #phtop .phjb .jb-upd-wrap { position: static; }
+  #phtop .phjb .jb-pop { right: 0; top: calc(100% + 8px); }
+  #phtop .phjb .jb-t { display: inline; }      /* (room for the words on this row) */
+  #phtop .phled { flex: none; }
+  @media (max-width: 380px) { #phtop .phbrand { letter-spacing: .22em; } }      /* (at 360 px the title squeezed its light away) */
+
 </style>
 </head>
 <body data-ui="dark" data-layout="landscape">
@@ -483,6 +534,49 @@
   <button id="deckbtn" class="key ico" title="Hide / show the panels under the painting (more room for it) · key: H" aria-label="Hide or show the bottom panels"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1" y="1" width="12" height="12" rx="1.5"/><path d="M1 9.5h12"/></svg></button>
   <button id="fullscreen" class="key ico" title="Full screen (Esc to leave)" aria-label="Full screen"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 5V1h4M9 1h4v4M13 9v4H9M5 13H1V9"/></svg></button>
   <button id="uitheme" class="key ico" title="Light / dark" aria-label="Light or dark"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="7" cy="7" r="5.5"/><path d="M7 1.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg></button>
+  <!-- JAS.BLACK family links: updates sign-up, Ko-fi, the eye (jas.black) -->
+  <span class="jb-links">
+    <span class="jb-upd-wrap">
+      <button type="button" class="jb-key jb-upd" id="jbUpdBtn" aria-expanded="false" aria-controls="jbUpd" title="Get new tools first">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3z M3 6l9 7 9-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="jb-t">updates</span>
+      </button>
+      <div class="jb-pop" id="jbUpd" role="dialog" aria-label="Get new tools first" hidden>
+        <b class="jb-pop-h">New tools first</b>
+        <p class="jb-pop-p">Get an email when I release a new tool or a big update to Code Painter. Now and then, never spammy.</p>
+        <form class="jb-pop-row" novalidate>
+          <input type="email" name="email" placeholder="your email" autocomplete="email" maxlength="254" required aria-label="Your email">
+          <button type="submit" class="jb-go">join</button>
+        </form>
+        <p class="jb-pop-note">from jas.black · leave any time</p>
+      </div>
+    </span>
+    <a class="jb-key jb-sup" href="https://ko-fi.com/jasblack" target="_blank" rel="noopener" title="Code Painter is free. Tip on Ko-fi">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="currentColor"/></svg><span class="jb-t">support</span>
+    </a>
+    <a class="jb-eye" href="https://jas.black/" target="_blank" rel="noopener" title="jas.black" aria-label="jas.black home page">
+      <svg viewBox="4 4 56 56" aria-hidden="true">
+        <defs>
+          <linearGradient id="jbeAr" x1="0" y1="64" x2="64" y2="0" gradientUnits="userSpaceOnUse"><stop offset=".14" stop-color="#9a37ff"/><stop offset=".42" stop-color="#c855f5"/><stop offset=".74" stop-color="#3dfea0"/><stop offset=".95" stop-color="#74ffbb"/></linearGradient>
+          <linearGradient id="jbeIr" x1="0" y1="64" x2="64" y2="0" gradientUnits="userSpaceOnUse"><stop offset=".15" stop-color="#922cff"/><stop offset=".45" stop-color="#c855f5"/><stop offset=".85" stop-color="#3dfea0"/></linearGradient>
+          <radialGradient id="jbeHz" cx="32" cy="32" r="30" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#a142ff" stop-opacity=".75"/><stop offset=".55" stop-color="#6a2cff" stop-opacity=".2"/><stop offset="1" stop-color="#6a2cff" stop-opacity="0"/></radialGradient>
+          <clipPath id="jbeAl"><path d="M20 32 Q32 20 44 32 Q32 44 20 32Z"/></clipPath>
+        </defs>
+        <circle class="jbe-glow" cx="32" cy="32" r="30" fill="url(#jbeHz)"/>
+        <g class="jbe-arms">
+        <g transform="rotate(30 32 32)"><path class="jbe-arm" d="M32 17 C30 11.5 32.5 7 36.5 7.5 C39.5 8 39.5 11.5 37 12" stroke="url(#jbeAr)" stroke-width="3.4" stroke-linecap="round" fill="none"/></g>
+        <g transform="rotate(90 32 32)"><path class="jbe-arm" d="M32 17 C30 11.5 32.5 7 36.5 7.5 C39.5 8 39.5 11.5 37 12" stroke="url(#jbeAr)" stroke-width="3.4" stroke-linecap="round" fill="none"/></g>
+        <g transform="rotate(150 32 32)"><path class="jbe-arm" d="M32 17 C30 11.5 32.5 7 36.5 7.5 C39.5 8 39.5 11.5 37 12" stroke="url(#jbeAr)" stroke-width="3.4" stroke-linecap="round" fill="none"/></g>
+        <g transform="rotate(210 32 32)"><path class="jbe-arm" d="M32 17 C30 11.5 32.5 7 36.5 7.5 C39.5 8 39.5 11.5 37 12" stroke="url(#jbeAr)" stroke-width="3.4" stroke-linecap="round" fill="none"/></g>
+        <g transform="rotate(270 32 32)"><path class="jbe-arm" d="M32 17 C30 11.5 32.5 7 36.5 7.5 C39.5 8 39.5 11.5 37 12" stroke="url(#jbeAr)" stroke-width="3.4" stroke-linecap="round" fill="none"/></g>
+        <g transform="rotate(330 32 32)"><path class="jbe-arm" d="M32 17 C30 11.5 32.5 7 36.5 7.5 C39.5 8 39.5 11.5 37 12" stroke="url(#jbeAr)" stroke-width="3.4" stroke-linecap="round" fill="none"/></g>
+        </g>
+        <circle cx="32" cy="32" r="14.5" fill="none" stroke="#e4dcff" stroke-opacity=".4"/>
+        <path d="M20 32 Q32 20 44 32 Q32 44 20 32Z" fill="#f1edff"/>
+        <g clip-path="url(#jbeAl)"><circle cx="32" cy="32" r="5.8" fill="url(#jbeIr)"/><circle cx="32" cy="32" r="2.6" fill="#050506"/><circle cx="34.3" cy="29.8" r="1.1" fill="#fff"/></g>
+        <path d="M20 32 Q32 20 44 32 Q32 44 20 32Z" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>
+      </svg>
+    </a>
+  </span>
   </div>
 </header>
 
@@ -677,6 +771,48 @@
       <button type="button" class="pkey pico" id="phfull" title="Full screen" aria-label="Full screen"><svg width="15" height="15" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 5V1h4M9 1h4v4M1 9v4h4M13 9v4H9"/></svg></button>
       <button type="button" class="pkey pico" id="phtheme" title="Light / dark" aria-label="Light or dark"><svg width="15" height="15" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="7" cy="7" r="5.5"/><path d="M7 1.5v11A5.5 5.5 0 0 0 7 1.5z" fill="currentColor"/></svg></button>
     </div>
+    <div class="phjb"><span class="jb-links">
+    <span class="jb-upd-wrap">
+      <button type="button" class="jb-key jb-upd" id="jbUpdBtnP" aria-expanded="false" aria-controls="jbUpdP" title="Get new tools first">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3z M3 6l9 7 9-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="jb-t">updates</span>
+      </button>
+      <div class="jb-pop" id="jbUpdP" role="dialog" aria-label="Get new tools first" hidden>
+        <b class="jb-pop-h">New tools first</b>
+        <p class="jb-pop-p">Get an email when I release a new tool or a big update to Code Painter. Now and then, never spammy.</p>
+        <form class="jb-pop-row" novalidate>
+          <input type="email" name="email" placeholder="your email" autocomplete="email" maxlength="254" required aria-label="Your email">
+          <button type="submit" class="jb-go">join</button>
+        </form>
+        <p class="jb-pop-note">from jas.black · leave any time</p>
+      </div>
+    </span>
+    <a class="jb-key jb-sup" href="https://ko-fi.com/jasblack" target="_blank" rel="noopener" title="Code Painter is free. Tip on Ko-fi">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="currentColor"/></svg><span class="jb-t">support</span>
+    </a>
+    <a class="jb-eye" href="https://jas.black/" target="_blank" rel="noopener" title="jas.black" aria-label="jas.black home page">
+      <svg viewBox="4 4 56 56" aria-hidden="true">
+        <defs>
+          <linearGradient id="jbpeAr" x1="0" y1="64" x2="64" y2="0" gradientUnits="userSpaceOnUse"><stop offset=".14" stop-color="#9a37ff"/><stop offset=".42" stop-color="#c855f5"/><stop offset=".74" stop-color="#3dfea0"/><stop offset=".95" stop-color="#74ffbb"/></linearGradient>
+          <linearGradient id="jbpeIr" x1="0" y1="64" x2="64" y2="0" gradientUnits="userSpaceOnUse"><stop offset=".15" stop-color="#922cff"/><stop offset=".45" stop-color="#c855f5"/><stop offset=".85" stop-color="#3dfea0"/></linearGradient>
+          <radialGradient id="jbpeHz" cx="32" cy="32" r="30" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#a142ff" stop-opacity=".75"/><stop offset=".55" stop-color="#6a2cff" stop-opacity=".2"/><stop offset="1" stop-color="#6a2cff" stop-opacity="0"/></radialGradient>
+          <clipPath id="jbpeAl"><path d="M20 32 Q32 20 44 32 Q32 44 20 32Z"/></clipPath>
+        </defs>
+        <circle class="jbe-glow" cx="32" cy="32" r="30" fill="url(#jbpeHz)"/>
+        <g class="jbe-arms">
+        <g transform="rotate(30 32 32)"><path class="jbe-arm" d="M32 17 C30 11.5 32.5 7 36.5 7.5 C39.5 8 39.5 11.5 37 12" stroke="url(#jbpeAr)" stroke-width="3.4" stroke-linecap="round" fill="none"/></g>
+        <g transform="rotate(90 32 32)"><path class="jbe-arm" d="M32 17 C30 11.5 32.5 7 36.5 7.5 C39.5 8 39.5 11.5 37 12" stroke="url(#jbpeAr)" stroke-width="3.4" stroke-linecap="round" fill="none"/></g>
+        <g transform="rotate(150 32 32)"><path class="jbe-arm" d="M32 17 C30 11.5 32.5 7 36.5 7.5 C39.5 8 39.5 11.5 37 12" stroke="url(#jbpeAr)" stroke-width="3.4" stroke-linecap="round" fill="none"/></g>
+        <g transform="rotate(210 32 32)"><path class="jbe-arm" d="M32 17 C30 11.5 32.5 7 36.5 7.5 C39.5 8 39.5 11.5 37 12" stroke="url(#jbpeAr)" stroke-width="3.4" stroke-linecap="round" fill="none"/></g>
+        <g transform="rotate(270 32 32)"><path class="jbe-arm" d="M32 17 C30 11.5 32.5 7 36.5 7.5 C39.5 8 39.5 11.5 37 12" stroke="url(#jbpeAr)" stroke-width="3.4" stroke-linecap="round" fill="none"/></g>
+        <g transform="rotate(330 32 32)"><path class="jbe-arm" d="M32 17 C30 11.5 32.5 7 36.5 7.5 C39.5 8 39.5 11.5 37 12" stroke="url(#jbpeAr)" stroke-width="3.4" stroke-linecap="round" fill="none"/></g>
+        </g>
+        <circle cx="32" cy="32" r="14.5" fill="none" stroke="#e4dcff" stroke-opacity=".4"/>
+        <path d="M20 32 Q32 20 44 32 Q32 44 20 32Z" fill="#f1edff"/>
+        <g clip-path="url(#jbpeAl)"><circle cx="32" cy="32" r="5.8" fill="url(#jbpeIr)"/><circle cx="32" cy="32" r="2.6" fill="#050506"/><circle cx="34.3" cy="29.8" r="1.1" fill="#fff"/></g>
+        <path d="M20 32 Q32 20 44 32 Q32 44 20 32Z" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>
+      </svg>
+    </a>
+  </span></div>
     <div class="prow">
       <label class="pkey pmain" title="A picture or a video from your phone (or take one)">＋ photo / video<input id="phfile" type="file" accept="image/*,video/*" multiple hidden></label>
       <button type="button" class="pkey" id="phcam" title="Paint the camera live"><i class="dot cam"></i>camera</button>
@@ -1427,7 +1563,7 @@ window.MP4REC = (() => {
 <script>
 'use strict';
 // ─────────────────────────────────────────────────────────────
-//  Code Painter by JAS.BLACK — studio. Version 4.49.2 (see CHANGELOG.md in the release zip).
+//  Code Painter by JAS.BLACK — studio. Version 4.50.0 (see CHANGELOG.md in the release zip).
 //  Auto-paint: any image -> painter-worker.js rebuilds it shape by shape;
 //              every shape is a line of code (E/B/T/R/S calls on a tiny runtime).
 //  Replay:     a hand-coded piece (recreate/pieces/sNN.js) re-run op by op in
@@ -1445,7 +1581,7 @@ const stage = $('stage'), STAGE_X = stage.getContext('2d');
 let X = STAGE_X;      // (pointed at the send canvas while the painting is drawn there: see SEND)
 const MONO = '"Cascadia Mono", Consolas, "SF Mono", Menlo, monospace';
 // the stage colours (neon mono: green + purple on near-black; the toolbar uses the same colours via CSS)
-const APP_VERSION = '4.49.2', FOOTER = `Code Painter by Jas Black`;
+const APP_VERSION = '4.50.0', FOOTER = `Code Painter by Jas Black`;
 { const v = document.getElementById('appver'); if (v) v.textContent = 'v' + APP_VERSION; } // shown while the title is hovered
 const THEMES = {
   neon: { bg: '#0b0b0c', panel: '#141517', panel2: '#0f1011', line: '#26272a', fg: '#ececf0', dim: '#6f6f7a', accent: '#39ff88', accent2: '#8b6cff',
@@ -3315,6 +3451,7 @@ function canvasAsShown(longSide) {
   x.setTransform(k, 0, 0, k, 0, 0); for (const L of S.landing || []) if (clock() >= L.t0) drawQ(x, L.q);
   return cv;
 }
+const jbSaved = () => { try { if (window.jbAfterExport) window.jbAfterExport(); } catch (e) {} };      // (a recording or still was saved: the family's "tag me" note)
 const download = (blob, name) => { tagFile(blob, name).then(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }); };
 // ── the settings travel with what you make (like ComfyUI's workflows): every PNG, MP4, SVG and code page saved carries
 // the settings it was made with, and dropping one back onto the page brings them back (the picture stays as it is) ──
@@ -3628,7 +3765,7 @@ async function startRecording(fromNow = false) {
   const rec = new MediaRecorder(new MediaStream(tracks), { mimeType, videoBitsPerSecond: 16e6, audioBitsPerSecond: 256e3 });
   const chunks = [];
   rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
-  rec.onstop = () => { const blob = new Blob(chunks, { type: mimeType }), name = recName(mimeType.includes('mp4') ? 'mp4' : 'webm'); S.lastRec = { blob, name }; $('savevid').disabled = false; download(blob, name); $('hint').textContent = `Saved ${name} (${(blob.size / 1e6).toFixed(1)} MB)${S.recNote || ''}. No download? Click ⬇ video.`; S.recNote = ''; };
+  rec.onstop = () => { const blob = new Blob(chunks, { type: mimeType }), name = recName(mimeType.includes('mp4') ? 'mp4' : 'webm'); S.lastRec = { blob, name }; $('savevid').disabled = false; download(blob, name); jbSaved(); $('hint').textContent = `Saved ${name} (${(blob.size / 1e6).toFixed(1)} MB)${S.recNote || ''}. No download? Click ⬇ video.`; S.recNote = ''; };
   rec.start(250); rec.now = fromNow; S.rec = rec;
   go();
 }
@@ -3663,7 +3800,7 @@ async function startScreenRecording() {
   const tracks = [...stream.getVideoTracks()]; if (recAudio()) tracks.push(...AU.dest.stream.getAudioTracks());
   const rec = new MediaRecorder(new MediaStream(tracks), { mimeType, videoBitsPerSecond: 24e6, audioBitsPerSecond: 256e3 }), chunks = [];
   rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
-  rec.onstop = () => { end(); const blob = new Blob(chunks, { type: mimeType }), name = recName(mimeType.includes('mp4') ? 'mp4' : 'webm'); S.lastRec = { blob, name }; $('savevid').disabled = false; download(blob, name); $('hint').textContent = `Saved ${name} (${(blob.size / 1e6).toFixed(1)} MB)${S.recNote || ''}. No download? Click ⬇ video.`; S.recNote = ''; S.recScreen = false; };
+  rec.onstop = () => { end(); const blob = new Blob(chunks, { type: mimeType }), name = recName(mimeType.includes('mp4') ? 'mp4' : 'webm'); S.lastRec = { blob, name }; $('savevid').disabled = false; download(blob, name); jbSaved(); $('hint').textContent = `Saved ${name} (${(blob.size / 1e6).toFixed(1)} MB)${S.recNote || ''}. No download? Click ⬇ video.`; S.recNote = ''; S.recScreen = false; };
   rec.screen = true; S.recScreen = true; rec.start(250); S.rec = rec;
   restart();
 }
@@ -3678,7 +3815,7 @@ function stopRecording() {
   $('hint').textContent = 'Finishing the video…';
   MP4REC.stop(p => { $('hint').textContent = `Finishing the video… ${Math.round(p * 100)}%`; }).then(blob => {
     const name = recName('mp4'), st = MP4REC.stats;
-    S.lastRec = { blob, name }; $('savevid').disabled = false; download(blob, name); S.recScreen = false;
+    S.lastRec = { blob, name }; $('savevid').disabled = false; download(blob, name); jbSaved(); S.recScreen = false;
     // if the page couldn't draw every frame in time, those frames repeat (sound stays in step): say so, and how much
     const hid = AWAKE.hiddenMs + (AWAKE.on ? performance.now() - AWAKE.since : 0) - (r.hidden0 || 0);
     const smooth = !st || st.repeated < 0.05 ? ' Smooth: every frame was drawn in time.'
@@ -10198,7 +10335,7 @@ function vectorSvg() {
   if (!VEC.shapes.length) { $('hint').textContent = 'Turn on score · vector first: the picture is traced into shapes, then they can be saved.'; return; }
   const P = scPal(), w = Math.round(VEC.bw), h = Math.round(VEC.bh);
   const body = VEC.shapes.map(s => `<path d="${s.d}" fill="${s.col}"/>`).join('\n');
-  download(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="${P.bg}"/>\n${body}\n</svg>`], { type: 'image/svg+xml' }), `${safeName()}-vector.svg`);
+  download(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="${P.bg}"/>\n${body}\n</svg>`], { type: 'image/svg+xml' }), `${safeName()}-vector.svg`); jbSaved();
   $('hint').textContent = `Saved ${VEC.shapes.length} shapes as an SVG: sharp at any size.`;
 }
 // ═════════════════════════════════════════════════════════════
@@ -13583,7 +13720,7 @@ async function renderOffline() {
   setButtons();
   if (failed) { $('hint').textContent = 'Offline render failed: ' + failed.message; return false; }
   const name = recName('mp4'), st = MP4REC.stats;
-  S.lastRec = { blob, name }; $('savevid').disabled = false; download(blob, name);
+  S.lastRec = { blob, name }; $('savevid').disabled = false; download(blob, name); jbSaved();
   $('hint').textContent = `${bt}Rendered ${name}: ${(frames / fps).toFixed(1)} s, ${fps} fps, every frame exact (${(blob.size / 1e6).toFixed(1)} MB, H.264${st && st.audio ? ' + AAC' : ', no sound'}; took ${((performance.now() - wall) / 1000).toFixed(0)} s). No download? Click ⬇ video.${S.vrec && S.vrec.length && S.endless.on ? ` ⬇ code saves this painting as code (${S.vrec.length} strokes, at the render's pace).` : ''}`;
   return true;
 }
@@ -13869,7 +14006,7 @@ async function saveStills() {
       files.push({ name: `${safeName()}-${String(i).padStart(2, '0')}.png`, data: new Uint8Array(await (await pngOf(cv)).arrayBuffer()) });
       $('hint').textContent = `Rendering stills… ${i}/${n}`;
     });
-    const z = zipOf(files); download(z, `${safeName()}-stills.zip`);
+    const z = zipOf(files); download(z, `${safeName()}-stills.zip`); jbSaved();
     $('hint').textContent = `Saved ${n} stills (${(z.size / 1e6).toFixed(1)} MB zip), from ${Math.max(1, Math.round(100 * stillAt(1, n)))}% to 100% of the build.`;
   } catch (e) { $('hint').textContent = "Couldn't make the stills: " + e.message; }
 }
@@ -13888,7 +14025,7 @@ async function saveSheet() {
     });
     x.font = `600 22px ${MONO}`; x.fillStyle = '#6f7074'; x.textAlign = 'right';
     x.fillText(`CODE PAINTER · JAS.BLACK — ${S.name}`, sheet.width - M, sheet.height - 40);
-    const b = await pngOf(sheet); download(b, `${safeName()}-sheet.png`);
+    const b = await pngOf(sheet); download(b, `${safeName()}-sheet.png`); jbSaved();
     $('hint').textContent = `Saved the contact sheet: ${n} moments, ${sheet.width}×${sheet.height} (${(b.size / 1e6).toFixed(1)} MB).`;
   } catch (e) { $('hint').textContent = "Couldn't make the sheet: " + e.message; }
 }
@@ -13979,7 +14116,7 @@ async function saveCover() {
     x.font = `600 ${Math.round(size * 0.3)}px "IBM Plex Mono", ${MONO}`; x.fillStyle = COL.accent; x.fillText('CODE PAINTER', pad, base - size * 1.05);
     const cw = x.measureText('CODE PAINTER  ').width; x.fillStyle = COL.accent2; x.fillText('JAS.BLACK', pad + cw, base - size * 1.05);
     const titled = await pngOf(c);
-    download(clean, `${safeName()}-cover.png`); download(titled, `${safeName()}-cover-title.png`);
+    download(clean, `${safeName()}-cover.png`); download(titled, `${safeName()}-cover-title.png`); jbSaved();
     $('hint').textContent = `Saved the cover, ${W}×${H}: clean and with its title (two PNGs).`;
   } catch (e) { $('hint').textContent = "Couldn't make the cover: " + e.message; }
 }
@@ -14789,7 +14926,7 @@ $('savecode').onclick = async () => {
   const vid = S.vrec && S.vrec.length && S.endless.on;
   $('hint').textContent = `Saved ${animate ? 'self-painting ' : ''}program${vid ? ` of the video's painting (${S.vrec.length} strokes${S.vrecCut ? ', the first ' + VREC_MAX + ' only' : ''}; the paint only, not the video)` : ''}: ${(html.length / 1024).toFixed(1)} KB${music ? ' (song included)' : ''}.`;
 };
-$('savesvg').onclick = () => download(new Blob([S.sa ? saSvg() : S.dg && S.dg.phase !== 'paint' ? dgSvg() : S.endless.on ? liveSvg() : SHP.svg(S.drawn, S.out.width, S.out.height, S.bgHex)], { type: 'image/svg+xml' }), `${safeName()}-painted.svg`);
+$('savesvg').onclick = () => { download(new Blob([S.sa ? saSvg() : S.dg && S.dg.phase !== 'paint' ? dgSvg() : S.endless.on ? liveSvg() : SHP.svg(S.drawn, S.out.width, S.out.height, S.bgHex)], { type: 'image/svg+xml' }), `${safeName()}-painted.svg`); jbSaved(); };
 // a live input / video / zoom never finishes, and its strokes aren't all kept: its svg is the view as it is now — the
 // canvas traced into flat colour shapes (as score · vector does), with the recent strokes over them as they were drawn
 function liveSvg() {
@@ -14806,7 +14943,7 @@ $('savepng').onclick = async () => {
   $('hint').textContent = L > 1 ? `Rendering ${L >= 7680 ? '8K' : '4K'} PNG…` : 'Saving PNG…';
   try {
     const cv = graded(L > 1 || (S.mode === 'auto' && S.endless.on) ? await renderBig(L > 1 ? L : Math.max(S.out.width, S.out.height)) : S.out);
-    cv.toBlob(b => { download(b, `${safeName()}-${L > 1 ? (L >= 7680 ? '8k' : '4k') : 'code'}.png`); $('hint').textContent = `Saved ${cv.width}×${cv.height} PNG (${(b.size / 1e6).toFixed(1)} MB).`; }, 'image/png');
+    cv.toBlob(b => { if (!b) return; jbSaved(); download(b, `${safeName()}-${L > 1 ? (L >= 7680 ? '8k' : '4k') : 'code'}.png`); $('hint').textContent = `Saved ${cv.width}×${cv.height} PNG (${(b.size / 1e6).toFixed(1)} MB).`; }, 'image/png');
   } catch (e) { $('hint').textContent = 'Could not render that size: ' + e.message; }
 };
 addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('drag'); });
@@ -14911,7 +15048,7 @@ async function open3D(file) {
   $('hint').textContent = 'Opening the 3D viewer…'; loading('3d');
   try {
     if (location.protocol === 'file:') throw new Error('the 3D input needs the page opened from a web address (a host, or a local server), not from the disk');
-    const V = await import('./viewer3d.js?v=4.49.2');
+    const V = await import('./viewer3d.js?v=4.50.0');
     stopLive();
     LIVE.view3d = await V.open(file, stage);
   } catch (e) { loading(false); $('hint').textContent = `Couldn't open that 3D file (${e.message}).`; return; }
@@ -15164,7 +15301,7 @@ window.STUDIO = { S, AU, OFF, VEC, WC, OIL, boltFire, BOLT, LDANCE, tagFile, rea
   };
   if (document.readyState === 'complete') remember(); else addEventListener('load', remember);
   const resetInput = el => {
-    if (!el || !defs.has(el) || ACTIONS.has(el.id) || ['file', 'text', 'search', 'button', 'submit'].includes(el.type)) return false;
+    if (!el || !defs.has(el) || ACTIONS.has(el.id) || ['file', 'text', 'search', 'email', 'button', 'submit'].includes(el.type)) return false;
     const d = defs.get(el);
     if (!el.disabled && val(el) !== d) { if (typeof d === 'boolean') el.checked = d; else el.value = d; fire(el, 'input'); fire(el, 'change'); }
     return true;
@@ -15193,6 +15330,64 @@ window.STUDIO = { S, AU, OFF, VEC, WC, OIL, boltFire, BOLT, LDANCE, tagFile, rea
   }, 150);
 })();
 
+</script>
+<script>
+// ── JAS.BLACK family links: the updates sign-up (desktop and phone copies), and the "tag me" message after an export ──
+(() => {
+  const SLUG = 'paint';
+  const OPENED = Date.now();          // the sign-up's 3-second spam trap counts from page load
+  for (const wrap of document.querySelectorAll('.jb-upd-wrap')) {
+    const btn = wrap.querySelector('.jb-upd'), pop = wrap.querySelector('.jb-pop');
+    const form = pop.querySelector('form'), mail = pop.querySelector('input[type=email]');
+    const go = pop.querySelector('.jb-go'), note = pop.querySelector('.jb-pop-note');
+    const NOTE = note.textContent;
+    const open = (on) => {
+      pop.hidden = !on; btn.setAttribute('aria-expanded', on);
+      if (on) { note.textContent = NOTE; note.className = 'jb-pop-note'; setTimeout(() => mail.focus(), 0); }
+    };
+    btn.addEventListener('click', (e) => { e.stopPropagation(); open(pop.hidden); });
+    document.addEventListener('pointerdown', (e) => { if (!pop.hidden && !pop.contains(e.target) && e.target !== btn && !btn.contains(e.target)) open(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !pop.hidden) { open(false); btn.focus(); } }, true);
+    // keep typing in the box from reaching the tool's keyboard shortcuts
+    pop.addEventListener('keydown', (e) => { if (e.key !== 'Escape') e.stopPropagation(); });
+    pop.addEventListener('keyup', (e) => e.stopPropagation());
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!mail.checkValidity() || !mail.value.trim()) { note.textContent = 'Please check your email address.'; note.className = 'jb-pop-note err'; return; }
+      const fd = new FormData();
+      fd.append('email', mail.value.trim()); fd.append('into[]', 'tools'); fd.append('from', SLUG);
+      fd.append('t', String(OPENED)); fd.append('website', '');
+      go.disabled = true;
+      try {
+        const r = await fetch('https://jas.black/subscribe.php', { method: 'POST', body: fd, headers: { Accept: 'application/json' } });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok && j.ok) {
+          note.textContent = 'You’re in. Thanks!'; note.className = 'jb-pop-note ok'; mail.value = '';
+          setTimeout(() => open(false), 2200);
+        } else { note.textContent = j.error || 'That didn’t work. Please try again in a moment.'; note.className = 'jb-pop-note err'; }
+      } catch { note.textContent = 'That didn’t work. Try again, or join at jas.black.'; note.className = 'jb-pop-note err'; }
+      go.disabled = false;
+    });
+  }
+
+  // The message after an export: window.jbAfterExport() is called once each time a recording or still has been saved.
+  // Shown on the 2nd export and then every 5th (2, 7, 12, ...), for 9 s, closable.
+  let tagT = 0;
+  window.jbAfterExport = () => {
+    let n = 0;
+    try { n = (+localStorage.getItem('jb-exports') || 0) + 1; localStorage.setItem('jb-exports', n); } catch { n = 2; }
+    if (n < 2 || (n - 2) % 5) return;
+    let el = document.getElementById('jbTag');
+    if (!el) {
+      el = document.createElement('div'); el.id = 'jbTag'; el.className = 'jb-tag'; el.setAttribute('role', 'status');
+      el.innerHTML = '<span>If you post it, tag <b>@jas___black</b>. I love seeing what people make, and I repost my favourites.</span><button type="button" aria-label="Close">×</button>';
+      el.querySelector('button').onclick = () => { el.classList.add('out'); setTimeout(() => { el.hidden = true; }, 300); };
+      document.body.appendChild(el);
+    }
+    el.hidden = false; el.classList.remove('out');
+    clearTimeout(tagT); tagT = setTimeout(() => { el.classList.add('out'); setTimeout(() => { el.hidden = true; }, 300); }, 9000);
+  };
+})();
 </script>
 </body>
 </html>
