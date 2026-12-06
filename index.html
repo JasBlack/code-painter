@@ -496,9 +496,21 @@
   header { grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr); }
   /* the phone: the eye in a key like its neighbours at the right end of the title bar (guide is a "?" key there to
      make room); on a narrow phone the title tightens a little */
-  #phtop .jb-eye-btn { width: 38px; height: 36px; border-radius: 11px; border: 1px solid var(--keyline); background: var(--key); box-shadow: 0 2px 0 var(--keyshadow); -webkit-tap-highlight-color: transparent; }
+  /* phone header keys: Growth's size (32 px tiles, the eye 24 px inside) */
+  #phtop .phbar .pkey { height: 32px; border-radius: 9px; }
+  #phtop .phbar .pico { width: 32px; font-size: 14px; }
+  #phtop .jb-eye-btn { width: 32px; height: 32px; padding: 0; border-radius: 9px; border: 1px solid var(--keyline); background: var(--key); box-shadow: 0 2px 0 var(--keyshadow); -webkit-tap-highlight-color: transparent; }
   #phtop .jb-eye-btn:active { transform: translateY(1px); box-shadow: none; }
   #phtop .jb-eye-btn svg { width: 24px; height: 24px; }
+  /* top transport: Fault's keys (34 px, label in the middle, 10 px type); restart no wider than it needs */
+  header .transport .key { height: 34px; align-items: center; padding: 0 12px; font-size: 10px; }
+  header .transport .key.rec .dot { margin-bottom: 0; }
+  header .transport #restart { padding: 0 10px; }
+  /* pause / resume: the family purple; the bars are text (❚❚), since ⏸ is an orange emoji on Macs */
+  #play, #phplay { letter-spacing: 0; }
+  #play, #phone #phplay { background: #8b6cff; color: #fff; border-color: #6f52e6; box-shadow: 0 2px 0 #4a33a8; font-weight: 600; }
+  #play:hover:not(:disabled) { border-color: #c4b5ff; }
+  #phone .pgo { padding: 0 11px; font-size: 11px; }
   #phguide { font: 700 15px 'IBM Plex Mono', monospace; }
   @media (max-width: 400px) { #phtop .phbar { gap: 5px; } #phtop .phbrand { font-size: 13px; letter-spacing: .2em; } }
   #phtop .phled { flex: none; }
@@ -520,7 +532,7 @@
     </div>
   </div>
   <div class="row transport" style="flex-wrap: nowrap" aria-label="Transport">
-    <button id="play" class="key w" disabled title="Pause / resume (space)">⏸ pause</button>
+    <button id="play" class="key w" disabled title="Pause / resume (space)">❚❚ pause</button>
     <button id="restart" class="key w go" disabled title="Start the run again">⟲ restart</button>
     <button id="rec" class="key w ink rec" disabled title="Records and saves an MP4 (constant frame rate, H.264 + AAC): stage, offline and full start the run over and record it from the beginning; now records from this moment until you press it again"><i class="dot"></i>record</button>
     <button id="savevid" class="key w" disabled title="Save the last recording (again) — if the browser didn't download it by itself">⬇ video</button>
@@ -857,7 +869,7 @@
   </div>
   <div id="phone" aria-label="Phone controls">
     <div class="prow" id="phtrans">
-      <button type="button" class="pkey pico" id="phplay" title="Pause / resume" aria-label="Pause or resume">⏸</button>
+      <button type="button" class="pkey pico" id="phplay" title="Pause / resume" aria-label="Pause or resume">❚❚</button>
       <button type="button" class="pkey pgo" id="phgo" title="Paint it again from the start">⟲ restart</button>
       <span class="plbl">speed</span><input id="phspeed" type="range" min="1" max="100" value="54" aria-label="Painting speed"><output id="phspeedval"></output>
       <button type="button" class="pkey pico" id="phsave" title="Save the last recording (or, before one, the painting as a picture)" aria-label="Save">⬇</button>
@@ -1760,7 +1772,7 @@ function setButtons() {
   $('savesvg').disabled = S.mode !== 'auto' || !S.count;      // (live / zoom / video: the view as it is now, see liveSvg)
   $('savestills').disabled = $('savesheet').disabled = !stillsOk(); $('savecover').disabled = !active;
   $('embedmusic').disabled = !AU.el;
-  $('play').textContent = S.running ? '⏸ pause' : '▶ resume';
+  $('play').textContent = S.running ? '❚❚ pause' : '▶\uFE0E resume';
   $('audiox').disabled = !AU.el;
 }
 // similarity vs the original (mean absolute colour error at 128 px), the same measure as the recreation harness
@@ -14511,7 +14523,7 @@ $('file').onchange = e => { openFiles([...e.target.files]); e.target.value = '';
   // the header's keys and the transport drive the studio's own
   $('phfull').onclick = () => $('fullscreen').click(); $('phtheme').onclick = () => $('uitheme').click();
   $('phplay').onclick = () => $('play').click();
-  const playOn = () => { $('phplay').disabled = $('play').disabled; $('phplay').textContent = /resume|▶/.test($('play').textContent) ? '▶' : '⏸'; $('phplay').style.opacity = $('play').disabled ? 0.45 : ''; };
+  const playOn = () => { $('phplay').disabled = $('play').disabled; $('phplay').textContent = /resume|▶/.test($('play').textContent) ? '▶\uFE0E' : '❚❚'; $('phplay').style.opacity = $('play').disabled ? 0.45 : ''; };
   new MutationObserver(playOn).observe($('play'), { attributes: true, childList: true, subtree: true, characterData: true }); playOn();
   // ── the sheet: one tab per section; each holds the studio's own panels, moved in from the columns and the deck while
   // this is a phone (and put back where they were when it isn't), so every control is here, not a cut-down copy ──
