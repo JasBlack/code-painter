@@ -28,7 +28,7 @@ When you want more control, switch to **console** (top left).
 |---|---|
 | **easy** | Four steps down the left: *source · look · motion · export*. Each one has a "more ▸" link that opens the console at the right panel. |
 | **console** | Every control. Hover any control for a description of what it does. |
-| **phone** | On a phone the page gives you the painting with its code, plus the essentials: photo/video, camera, looks, path, styles, speed, restart, record and save. |
+| **phone** | On a phone the painting fills about half the screen, with its status line on it. Under it, one row of keys: **+** (a photo or video), **camera**, then **pause** and **⟲ restart**, then **REC** (it reads STOP and blinks while recording) and **⬇ save**; the **speed** slider is under them. While the camera paints, the round key at the bottom right of the painting flips between the front and back camera. Below, the sheet: its ten tabs, then the six looks as picture tiles. Drag its handle to make it taller, tap it to fold it. |
 
 ---
 
