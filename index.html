@@ -4227,8 +4227,10 @@ function glitchRows(q, u, dir) {
   return { rows, end, w };
 }
 function glitchBrush(x, q, u, dir, kind) {
-  const [c, , o] = colsOf(q), { rows, end, w } = glitchRows(q, u, dir), G = GLG, sd = (rngFor(q.args)() * 2147483647) | 0, H = (i, k) => glH(i, k, sd);
-  const snap = v => Math.round(v / G) * G, rh = G * 0.84;
+  const [c, , o] = colsOf(q), { rows, end, w } = glitchRows(q, u, dir), G = GLG, sd = (rngFor(q.args)() * 2147483647) | 0, H = (i, k) => glH(i, k, 9973), HS = (i, k) => glH(i, k, sd);
+  const snap = v => Math.round(v / G) * G, rh = G * 0.84, rag = Math.min(w, 26);
+  // (the outline of the stroke is not meant to show: every row's ends run on raggedly, by the screen row and not by the stroke)
+  for (const [i, r] of rows) for (const s of r) { s[0] -= rag * (0.2 + 1.5 * H(i, 30) ** 2 + 0.5 * HS(i, 31)); s[1] += rag * (0.2 + 1.5 * H(i, 32) ** 2 + 0.5 * HS(i, 33)); }
   x.save(); x.globalAlpha = o;
   if (kind === 'tear') {
     const hot = mixHex(c, '#ffffff', 0.7);
@@ -4247,7 +4249,7 @@ function glitchBrush(x, q, u, dir, kind) {
     const cw = G * 2, paths = GL_PAL.map(() => new Path2D()), dark = mixHex(c, '#05081c', 0.35);
     x.fillStyle = c;
     for (const [i, r] of rows) {
-      const y = i * G, zig = Math.abs(((i + (sd & 7)) % 10) - 5), sl = snap((H(i >> 3, 1) < 0.7 ? 0 : (H(i >> 3, 2) - 0.5) * w * 0.8));
+      const y = i * G, zig = Math.abs((((i % 10) + 10) % 10) - 5), sl = snap((H(i >> 3, 1) < 0.7 ? 0 : (H(i >> 3, 2) - 0.5) * w * 0.8));
       for (const [a0, a1] of r) {
         const x0 = snap(a0) + sl, x1 = Math.max(x0 + G, snap(a1) + sl);
         x.fillStyle = i & 1 ? c : dark; x.fillRect(x0, y, x1 - x0, rh);
@@ -4257,8 +4259,8 @@ function glitchBrush(x, q, u, dir, kind) {
     x.globalAlpha = o * 0.62; paths.forEach((p, k) => { x.fillStyle = GL_PAL[k]; x.fill(p); });
   } else if (kind === 'silver') {
     const body = mixHex(c, '#dfe6ee', 0.55), lit = mixHex(c, '#ffffff', 0.9), dim = mixHex(c, '#1b2440', 0.55), sh = new Path2D(), runs = [];
-    for (const [i, r] of rows) for (const [a0, a1] of r) { const j = snap((H(i, 1) - 0.5) * G * 3), x0 = snap(a0) + j, x1 = Math.max(x0 + G, snap(a1) + j + snap((H(i, 2) - 0.5) * G * 3)); runs.push([i, x0, x1]); sh.rect(x0 + G * 1.4, i * G + G * 1.4, x1 - x0, rh); }
-    x.globalAlpha = o * 0.88; x.fillStyle = '#060a18'; x.fill(sh);
+    for (const [i, r] of rows) for (const [a0, a1] of r) { const j = snap((H(i, 1) - 0.5) * G * 3), x0 = snap(a0) + j, x1 = Math.max(x0 + G, snap(a1) + j + snap((H(i, 2) - 0.5) * G * 3)); runs.push([i, x0, x1]); if (H(i, 6) < 0.45) sh.rect(x0 + G * 1.4, i * G + rh, x1 - x0, G - rh + G * 0.5); }
+    x.globalAlpha = o * 0.7; x.fillStyle = '#060a18'; x.fill(sh);
     for (const [i, x0, x1] of runs) {
       const y = i * G, L = x1 - x0, e = Math.min(L * 0.4, Math.max(G, w * (0.16 + H(i, 3) * 0.2)));
       x.globalAlpha = o; x.fillStyle = i % 3 ? body : mixHex(body, '#ffffff', 0.25); x.fillRect(x0, y, L, rh);
