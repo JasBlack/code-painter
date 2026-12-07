@@ -10151,7 +10151,7 @@ function areaPts(it, W, H, rough) {
   }
   if (!rough) return P;
   // a hand-cut edge: every point pushed in or out a little along the line's own normal, in slow and quick waves
-  const N = P.length, amp = Math.max(1.5, Math.min(rx, ry) * 0.045), Q = [];
+  const N = P.length, amp = Math.max(1, Math.min(rx, ry) * 0.014), Q = [];
   for (let i = 0; i < N; i++) {
     const p = P[i], a = P[(i + N - 1) % N], b = P[(i + 1) % N], tx = b[0] - a[0], ty = b[1] - a[1], l = Math.hypot(tx, ty) || 1, t = i / N * Math.PI * 2;
     const o = amp * (0.5 * Math.sin(t * 3 + sd * 1.7) + 0.32 * Math.sin(t * 7 + sd * 3.1) + 0.22 * Math.sin(t * 17 + sd * 5.3) + 0.14 * Math.sin(t * 41 + sd * 0.7));
@@ -10182,6 +10182,19 @@ function areaMask(W, H, src) {
     else { const P = areaPts(it, W, H, edge === 'rough'); x.beginPath(); P.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath(); x.fill(); }
   }
   x.globalCompositeOperation = 'source-over';
+  if (edge === 'rough') {     // a dry-brush edge: the mask a little soft, then cut by a streaky grain, so the edge frays — but only slightly
+    const k = Math.max(1, Math.ceil(W / 720)), w = Math.ceil(W / k), h = Math.ceil(H / k); AREA.tmp = AREA.tmp || [];
+    const a = AREA.tmp[8] = vzCanvas(AREA.tmp[8], w, h), ax = a.getContext('2d', { willReadFrequently: true }), q = AREA.tmp[9] = vzCanvas(AREA.tmp[9], Math.ceil(w / 4), Math.ceil(h / 4)), qx = q.getContext('2d');
+    qx.globalCompositeOperation = 'copy'; qx.imageSmoothingQuality = 'high'; qx.drawImage(AREA.cv, 0, 0, q.width, q.height);
+    ax.globalCompositeOperation = 'copy'; ax.imageSmoothingQuality = 'high'; ax.drawImage(q, 0, 0, w, h);
+    if (!AREA.grain) {        // (256 px, tileable: long thin streaks lying across, and a fine grain)
+      const g = AREA.grain = new Uint8Array(65536), R = rngFor([7, 3, 9, 1, 4, 2]), row = new Float32Array(256);
+      for (let y = 0; y < 256; y++) { let v = R(); for (let x = 0; x < 256; x++) { if (R() < 0.035) v = R(); row[x] = v; } for (let x = 0; x < 256; x++) g[y * 256 + x] = 255 * (0.88 * (row[x] + row[(x + 1) & 255] + row[(x + 2) & 255]) / 3 + 0.12 * R()); }
+    }
+    const im = ax.getImageData(0, 0, w, h), d = im.data, g = AREA.grain;
+    for (let y = 0, i = 3; y < h; y++) for (let x = 0; x < w; x++, i += 4) { const v = d[i]; if (v > 4 && v < 251) { const gx = (x * k) & 255, gy = (y * k) & 255, t = (v - 64 - (g[gy * 256 + gx] + g[gx * 256 + gy]) * 0.25) * 6 + 128; d[i] = t < 0 ? 0 : t > 255 ? 255 : t; } }
+    ax.putImageData(im, 0, 0); x.globalCompositeOperation = 'copy'; x.drawImage(a, 0, 0, W, H); x.globalCompositeOperation = 'source-over';
+  }
   if (edge === 'soft') {      // (blurred by shrinking it in halves and stretching it back: canvas filters aren't everywhere)
     let c = AREA.cv, w = W, h = H; AREA.tmp = AREA.tmp || [];
     for (let i = 0; i < 4 && w > 24 && h > 24; i++) { w = Math.ceil(w / 2); h = Math.ceil(h / 2); const t = AREA.tmp[i] = vzCanvas(AREA.tmp[i], w, h), tx = t.getContext('2d'); tx.globalCompositeOperation = 'copy'; tx.imageSmoothingQuality = 'high'; tx.drawImage(c, 0, 0, w, h); c = t; }
@@ -10354,7 +10367,8 @@ function areaInit() {
   $('areapick').addEventListener('click', e => { const bt = e.target.closest('[data-acls]'); if (bt) areaClass(bt.dataset.acls); });
   $('areaundo').onclick = () => { const h = AREA.hist.pop(); if (!h) return; AREA.items = h.items; AREA.classes = new Set(h.classes); AREA.sel = -1; SEG.key = ''; areaChips(); areaTouch(true); };
   $('areaclear').onclick = () => { if (!AREA.items.length && !AREA.classes.size) return; areaSnap(); AREA.items = []; AREA.classes = new Set(); AREA.sel = -1; SEG.key = ''; areaChips(); areaTouch(true); areaNote('Cleared: the style is everywhere again until you mark an area.'); };
-  $('areaon').addEventListener('change', () => { show(); if ($('areaon').value === 'on' && !AREA.items.length && !AREA.classes.size) areaNote('Now mark an area on the picture: brush it on, lasso it, drop a shape, or tap a thing.'); });
+  $('areaon').addEventListener('change', () => { show(); if ($('areaon').value === 'on' && !$('under').checked) { $('under').checked = true; $('under').dispatchEvent(new Event('change')); }       // (no paper inside the area: the picture lies under the strokes)
+    if ($('areaon').value === 'on' && !AREA.items.length && !AREA.classes.size) areaNote('Now mark an area on the picture: brush it on, lasso it, drop a shape, or tap a thing.'); });
   $('areatool').addEventListener('change', () => { if ($('areaon').value !== 'on') { $('areaon').value = 'on'; $('areaon').dispatchEvent(new Event('change')); } show(); areaNote({ brush: 'Brush: paint over the part that gets the style.', lasso: 'Lasso: draw round a part; the inside gets the style.', erase: 'Erase: rub out parts of the area.', move: 'Move: drag a shape; its corner handle (or the wheel) sizes it; double-click removes it.', tap: 'Tap a thing in the picture: a person\'s hair, face, skin or clothes, a car, an animal… It is followed through the video.' }[tool()]); });
   for (const id of ['areaedge', 'areainv', 'areasize']) $(id).addEventListener('input', () => { AREA.ver++; areaUI(); });
   $('areaedge').addEventListener('change', () => { AREA.ver++; });
