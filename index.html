@@ -236,9 +236,11 @@
   #stagewrap { position: relative; flex: none; }
   #areaui { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; z-index: 3; }
   #areaui[hidden] { display: none; }
+  #glpui { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; z-index: 4; }
+  #glpui[hidden] { display: none; }
   #areapick { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   #areapick .key { width: auto; min-width: 0; padding-left: 4px; padding-right: 4px; }
-  #areatoolrow > * { flex: 1; min-width: 0; } #areatoolrow .seg { display: flex; } #areatoolrow .seg button { flex: 1; min-width: 0; padding-left: 4px; padding-right: 4px; justify-content: center; }
+  #areatoolrow > *, #glpkindrow > * { flex: 1; min-width: 0; } #areatoolrow .seg, #glpkindrow .seg { display: flex; } #areatoolrow .seg button, #glpkindrow .seg button { flex: 1; min-width: 0; padding-left: 4px; padding-right: 4px; justify-content: center; }
   #areapick .key.on { color: var(--text); border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
   #guides { position: absolute; inset: 0; pointer-events: none; border-radius: 4px; overflow: hidden; }
   #guides[hidden] { display: none; }
@@ -829,6 +831,14 @@
     <div class="row" style="flex-wrap: nowrap"><span class="lbl"></span><button type="button" id="areaundo" class="key sm" title="Take back the last thing marked">undo</button><button type="button" id="areaclear" class="key sm" title="Remove every area">clear</button></div>
     <button type="button" id="areanote" class="fitnote" style="white-space: normal; cursor: default">Mark where the style goes; the rest stays as filmed.</button>
   </div>
+  <div class="panel recp" id="glppanel">
+    <div class="ttl"><b>glitch paint</b><span>draw it by hand</span></div>
+    <div class="row" style="flex-wrap: nowrap" title="Glitch paint: draw on the picture with your mouse or finger and leave a trail of live, glitching pixels. It is part of the picture, so recordings and renders have it"><span class="lbl">paint</span><select id="glpon" data-seg aria-label="Glitch paint"><option value="off" selected>off</option><option value="on">on</option></select></div>
+    <div class="row" id="glpkindrow" style="flex-wrap: nowrap"><select id="glpkind" data-seg data-tight aria-label="Glitch kind" title="cells: colours chasing each other in an embossed, churning mass, with hot streaks shooting out · mosh: the picture under the trail, smeared and sorted · crt: a broken analogue screen, silver relief under scan lines and a rainbow zigzag · rays: a bright line throwing rays back to where the stroke began"><option value="cells" selected>cells</option><option value="mosh">mosh</option><option value="crt">crt</option><option value="rays">rays</option></select></div>
+    <div class="row" style="flex-wrap: nowrap"><span class="lbl">size</span><input id="glpsize" type="range" min="1" max="40" value="8" style="flex: 1" aria-label="Glitch brush size" title="The size of the glitch brush"></div>
+    <div class="row" style="flex-wrap: nowrap"><span class="lbl">trail</span><select id="glplife" data-seg data-tight aria-label="Trail" title="stay: what you draw stays (and keeps glitching) · fade: it fades away after a few seconds"><option value="stay" selected>stay</option><option value="fade">fade</option></select><button type="button" id="glpundo" class="key sm" title="Take back the last stroke">undo</button><button type="button" id="glpclear" class="key sm" title="Remove all the glitch paint">clear</button></div>
+    <button type="button" id="glpnote" class="fitnote" style="white-space: normal; cursor: default">Paint glitch onto the picture by hand.</button>
+  </div>
 </aside>
 
 <aside class="col" id="easy" aria-label="Easy controls">
@@ -922,6 +932,7 @@
   <main><button type="button" id="phlite" hidden title="Drawn lighter to keep up on this phone · tap: full quality (it may lag)">⚡ lite</button><button type="button" id="phflip" title="Front / back camera" aria-label="Switch between the front and back camera"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 7.6h3.1l1.6-2.4h8.2l1.6 2.4h3.1a1 1 0 0 1 1 1v9.8a1 1 0 0 1-1 1H3.2a1 1 0 0 1-1-1V8.6a1 1 0 0 1 1-1z"/><path d="M7.9 12.2a4.3 4.3 0 0 1 7.6-1.5"/><path d="M16.1 14.6a4.3 4.3 0 0 1-7.6 1.5"/><path d="M15.7 8.5v2.3h-2.3"/><path d="M8.3 18.3V16h2.3"/><circle class="led" cx="12" cy="13.4" r="1.25"/></svg></button><div id="stagewrap">
     <canvas id="stage" width="1920" height="1080" aria-label="The painting being built, the original image, and the code that paints it"></canvas>
     <canvas id="areaui" hidden aria-label="Mark the area the style is painted in"></canvas>
+    <canvas id="glpui" hidden aria-label="Draw glitch paint on the picture"></canvas>
     <div id="guides" hidden aria-hidden="true"><div class="g top"><span>Instagram header</span></div><div class="g bottom"><span>username · caption · audio</span></div><div class="g right"><span>buttons</span></div></div>
   </div></main>
   <div class="panel vtl" id="vtl" hidden title="The part of the video that plays (and is recorded): drag across it to choose, drag the green handles to adjust, click to jump there, double-click for the whole video">
@@ -10116,6 +10127,7 @@ function paintPanel(b, now, r) {
   if (SPRAY.wall !== 'none' && S.out && !VZ.on) wallOver(X, b.x, b.y, b.w, b.h);
   if ((GRADE.on || SIGNAL.on || SCOPE.on || LOOK.mode) && (S.out || VZ.on)) { const m = X.getTransform(), r4 = [Math.round(m.a * b.x + m.e), Math.round(m.d * b.y + m.f), Math.round(m.a * b.w), Math.round(m.d * b.h)]; if (S.out) gradeApply(X, ...r4); scopeApply(X, ...r4); lookApply(X, ...r4); signalApply(X, ...r4); }
   AREA.b = b; if (areaOn()) areaCompose(b);
+  if (GLP.any) glpDraw(b);
   X.restore();
   drawRim(b, now, P);
 }
@@ -10376,6 +10388,114 @@ function areaInit() {
   show();
 }
 areaInit();
+// ═════════════════════════════════════════════════════════════
+//  Glitch paint: drawn by hand, with the mouse or a finger, onto the picture — a trail of live pixels that goes on
+//  glitching after it is drawn. It lives on a coarse grid of cells laid over the painting (so it is part of the picture:
+//  recordings and renders have it), and each kind of glitch is a small rule run on those cells a few times a second:
+//    cells  a cyclic cellular automaton: colours chase each other round the wheel in an embossed, churning mass,
+//           and now and then a hot streak shoots out sideways and is gone
+//    mosh   the trail takes the colours of the picture under it and smears, sorts and drips them, with stray bright pixels
+//    crt    a broken analogue screen: silvery embossed cells under scan lines and a rainbow zigzag
+//    rays   a bright line whose every point throws a ray back to where the stroke began, the hue turning all the time
+// ═════════════════════════════════════════════════════════════
+const GLP = { N: 16, gw: 0, gh: 0, t: 0, last: 0, any: false, hist: [], hue: 0, seed: 88172645, down: false, pic: null, picAt: 0 };
+const glpRnd = () => { let s = GLP.seed; s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; GLP.seed = s || 1; return s / 4294967296; };
+function glpHsl(h, s, l) { const f = n => { const k = (n + h / 30) % 12, a = s * Math.min(l, 1 - l); return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); }; return [f(0), f(8), f(4)]; }
+const GLP_PAL = Array.from({ length: 16 }, (_, i) => glpHsl(i * 22.5, 1, 0.56)), GLP_H = Array.from({ length: 360 }, (_, i) => glpHsl(i, 0.95, 0.6)), GLP_HD = Array.from({ length: 360 }, (_, i) => glpHsl(i, 0.95, 0.3));
+const GLP_HOT = [[255, 28, 40], [255, 28, 40], [255, 28, 40], [255, 120, 20], [120, 255, 40], [255, 230, 40], [60, 120, 255]];
+const glpOn = () => $('glpon').value === 'on';
+function glpGrid(b) {
+  const gw = 220, gh = Math.max(8, Math.round(gw * b.h / b.w)); if (GLP.gw === gw && GLP.gh === gh) return;
+  const n = gw * gh; Object.assign(GLP, { gw, gh, K: new Uint8Array(n), S: new Uint8Array(n), A: new Uint8Array(n), T: new Uint8Array(n), C: new Uint8Array(n * 3), any: false, hist: [], pic: null });
+  GLP.cv = document.createElement('canvas'); GLP.cv.width = gw; GLP.cv.height = gh; GLP.x = GLP.cv.getContext('2d'); GLP.im = GLP.x.createImageData(gw, gh);
+}
+// the picture under the trail, as small as the grid (mosh takes its colours from it)
+function glpPic() {
+  const now = performance.now(); if (GLP.pic && now - GLP.picAt < 160) return GLP.pic; GLP.picAt = now;
+  try { const src = areaSrc(); if (!src) return GLP.pic = null; GLP.pc = vzCanvas(GLP.pc, GLP.gw, GLP.gh); const x = GLP.pc.getContext('2d', { willReadFrequently: true }); drawCover(x, src, 0, 0, GLP.gw, GLP.gh); GLP.pic = x.getImageData(0, 0, GLP.gw, GLP.gh).data; }
+  catch (e) { GLP.pic = null; }
+  return GLP.pic;
+}
+function glpSnap() { if (!GLP.K) return; GLP.hist.push([GLP.K.slice(), GLP.S.slice(), GLP.A.slice(), GLP.C.slice()]); if (GLP.hist.length > 8) GLP.hist.shift(); }
+function glpDab(u, v) {
+  const { gw, gh, K, S, A, C, N } = GLP; if (!K) return;
+  const kind = { cells: 1, mosh: 2, crt: 3, rays: 4 }[$('glpkind').value] || 1, r = Math.max(0.8, +$('glpsize').value / 200 * gw / 2) * (kind === 4 ? 0.45 : 1), cx = u * gw, cy = v * gh, pic = kind === 2 ? glpPic() : null;
+  for (let y = Math.max(0, Math.floor(cy - r)), y1 = Math.min(gh - 1, Math.ceil(cy + r)); y <= y1; y++) for (let x = Math.max(0, Math.floor(cx - r)), x1 = Math.min(gw - 1, Math.ceil(cx + r)); x <= x1; x++) {
+    const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy) / r; if (d > 1 || glpRnd() > 1.2 - d * d) continue;        // (a ragged edge)
+    const i = y * gw + x; if (K[i] === kind && glpRnd() < 0.7) continue;                                             // (going over it again mostly leaves what is there)
+    // (cells start as small patches of one colour, so the relief shows at once; a few strays keep it moving)
+    K[i] = kind; A[i] = 255; S[i] = glpRnd() < 0.18 ? Math.floor(glpRnd() * N) : Math.floor(glH(x >> 2, y >> 2, GLP.sd | 0) * N);
+    if (kind === 2) { const q = glpRnd(); if (pic && q > 0.07) { const sx = Math.max(0, Math.min(gw - 1, x + Math.round((glH(y >> 2, 3, GLP.sd | 0) - 0.5) * 60))), j = (y * gw + sx) * 4, m = (pic[j] + pic[j + 1] + pic[j + 2]) / 3; for (let e = 0; e < 3; e++) C[i * 3 + e] = Math.max(0, Math.min(255, m + (pic[j + e] - m) * 1.9)); } else { const c = glpHsl(glpRnd() * 360, 1, 0.55); C[i * 3] = c[0]; C[i * 3 + 1] = c[1]; C[i * 3 + 2] = c[2]; } }
+  }
+  if (kind === 4 && GLP.anchor && glpRnd() < 0.55) {        // a ray back to where the stroke began
+    const [ax, ay] = GLP.anchor, n = Math.ceil(Math.hypot((ax - u) * gw, (ay - v) * gh)), hs = Math.floor(glpRnd() * N);
+    for (let k = 2; k < n; k++) { const x = Math.round(cx + (ax * gw - cx) * k / n), y = Math.round(cy + (ay * gh - cy) * k / n); if (x < 0 || y < 0 || x >= gw || y >= gh) continue; const i = y * gw + x; if (K[i] === 0 || K[i] === 9) { K[i] = 5; A[i] = 255; S[i] = hs; } }
+  }
+  GLP.any = true;
+}
+function glpStep() {
+  const { gw, gh, K, S, A, T, C, N } = GLP, n = gw * gh, fade = $('glplife').value === 'fade', NB = [1, -1, gw, -gw]; let alive = 0;
+  GLP.t++; GLP.hue = (GLP.hue + 1.3) % 360;
+  for (let i = 0; i < n; i++) {
+    const k = K[i]; if (!k) continue; alive++;
+    if (k === 9) { if (--T[i] === 0 || T[i] > 250) K[i] = 0; continue; }
+    if (fade && (GLP.t & 1) && --A[i] === 0) { K[i] = 0; continue; }
+    if (k === 1 || k === 3) {
+      const j = i + NB[(glpRnd() * 4) | 0]; if (j >= 0 && j < n && K[j] === k && S[j] === (S[i] + 1) % N) S[i] = S[j]; else if (glpRnd() < 0.0015) S[i] = (S[i] + 1) % N;
+      if (k === 1 && glpRnd() < 0.0016) {      // a hot streak, off to the side
+        const len = 4 + Math.floor(glpRnd() ** 2 * 46), c = GLP_HOT[(glpRnd() * GLP_HOT.length) | 0], dir = glpRnd() < 0.82 ? 1 : -1, x0 = i % gw, ttl = 3 + Math.floor(glpRnd() * 11);
+        for (let s = 1; s <= len; s++) { const x = x0 + s * dir; if (x < 0 || x >= gw) break; const j2 = i + s * dir; if (K[j2] === 0 || K[j2] === 9) { K[j2] = 9; T[j2] = ttl; C[j2 * 3] = c[0]; C[j2 * 3 + 1] = c[1]; C[j2 * 3 + 2] = c[2]; } }
+      }
+    } else if (k === 2 && glpRnd() < 0.03) {
+      const q = glpRnd(), x0 = i % gw;
+      if (q < 0.5) { if (x0 + 1 < gw && K[i + 1] === 2) { C[(i + 1) * 3] = C[i * 3]; C[(i + 1) * 3 + 1] = C[i * 3 + 1]; C[(i + 1) * 3 + 2] = C[i * 3 + 2]; } }
+      else if (q < 0.72) { if (i + gw < n && K[i + gw] === 2) { C[(i + gw) * 3] = C[i * 3]; C[(i + gw) * 3 + 1] = C[i * 3 + 1]; C[(i + gw) * 3 + 2] = C[i * 3 + 2]; } }
+      else if (q < 0.78) { const c = glpHsl(glpRnd() * 360, 1, 0.55); C[i * 3] = c[0]; C[i * 3 + 1] = c[1]; C[i * 3 + 2] = c[2]; }
+      else if (q < 0.84) { const len = 3 + Math.floor(glpRnd() * 22), dir = glpRnd() < 0.5 ? 1 : -1, ttl = 6 + Math.floor(glpRnd() * 18); for (let s = 1; s <= len; s++) { const x = x0 + s * dir; if (x < 0 || x >= gw) break; const j2 = i + s * dir; if (K[j2] === 0) { K[j2] = 9; T[j2] = ttl; C[j2 * 3] = C[i * 3]; C[j2 * 3 + 1] = C[i * 3 + 1]; C[j2 * 3 + 2] = C[i * 3 + 2]; } } }
+    }
+  }
+  GLP.any = alive > 0;
+}
+function glpRender() {
+  const { gw, gh, K, S, A, C, N } = GLP, d = GLP.im.data, fade = $('glplife').value === 'fade', hue = Math.floor(GLP.hue), ph = GLP.t >> 2;
+  for (let y = 0, i = 0, o = 0; y < gh; y++) for (let x = 0; x < gw; x++, i++, o += 4) {
+    const k = K[i]; if (!k) { d[o + 3] = 0; continue; }
+    let r, g, b;
+    if (k === 1 || k === 3) {
+      const ul = x && y && K[i - gw - 1] === k ? S[i - gw - 1] : -1, f = ul < 0 ? 1.4 : S[i] === ul ? 1 : (S[i] - ul + N) % N < N / 2 ? 1.22 : 0.58;      // (embossed: lit from the upper left)
+      if (k === 1) { const c = GLP_PAL[S[i]]; r = c[0] * f; g = c[1] * f; b = c[2] * f; }
+      else {
+        const v = 148 * f * (y & 1 ? 0.76 : 1); r = v * 0.9; g = v * 0.97; b = v * 1.14;
+        if ((x + Math.abs((y % 8) - 4) + ph) % 4 === 0) { const c = GLP_PAL[(x + y) % N]; r = r * 0.45 + c[0] * 0.55; g = g * 0.45 + c[1] * 0.55; b = b * 0.45 + c[2] * 0.55; }
+      }
+    } else if (k === 4) { const c = GLP_H[(hue + S[i] * 5) % 360]; if (S[i] % 4 === 0) { r = c[0] * 0.35 + 166; g = c[1] * 0.35 + 166; b = c[2] * 0.35 + 166; } else { r = c[0]; g = c[1]; b = c[2]; } }
+    else if (k === 5) { const c = GLP_HD[(hue + 50 + S[i] * 9) % 360]; r = c[0]; g = c[1]; b = c[2]; }
+    else { r = C[i * 3]; g = C[i * 3 + 1]; b = C[i * 3 + 2]; }
+    d[o] = r > 255 ? 255 : r; d[o + 1] = g > 255 ? 255 : g; d[o + 2] = b > 255 ? 255 : b; d[o + 3] = fade && k !== 9 ? Math.min(255, A[i] * 5) : 255;
+  }
+  GLP.x.putImageData(GLP.im, 0, 0);
+}
+// each frame, over the painting (inside its frame): the cells, as hard pixels
+function glpDraw(b) {
+  glpGrid(b); if (!GLP.any) return;
+  const now = performance.now(); if (OFF.on || now - GLP.last > 32) { GLP.last = now; glpStep(); }
+  glpRender(); const sm = X.imageSmoothingEnabled; X.imageSmoothingEnabled = false; X.drawImage(GLP.cv, b.x, b.y, b.w, b.h); X.imageSmoothingEnabled = sm;
+}
+function glpInit() {
+  const c = $('glpui'), note = t => { $('glpnote').textContent = t; };
+  const pt = e => { const r = c.getBoundingClientRect(), b = AREA.b; if (!b || !r.width) return null; return [((e.clientX - r.left) / r.width * SW - b.x) / b.w, ((e.clientY - r.top) / r.height * SH - b.y) / b.h]; };
+  let last = null;
+  const line = (p, q) => { const n = Math.max(1, Math.ceil(Math.hypot((q[0] - p[0]) * GLP.gw, (q[1] - p[1]) * GLP.gh) / Math.max(1, +$('glpsize').value / 200 * GLP.gw / 4))); for (let k = 1; k <= n; k++) glpDab(p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n); };
+  c.addEventListener('pointerdown', e => { const p = pt(e); if (!p || !AREA.b) return; e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (er) { /* gone already */ } glpGrid(AREA.b); glpSnap(); GLP.sd = (glpRnd() * 1e9) | 0; GLP.down = true; GLP.anchor = p; last = p; glpDab(p[0], p[1]); });
+  c.addEventListener('pointermove', e => { if (!GLP.down) return; const p = pt(e); if (!p) return; line(last, p); last = p; });
+  const up = () => { GLP.down = false; last = null; };
+  c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+  $('glpon').addEventListener('change', () => { c.hidden = !glpOn(); note(glpOn() ? 'Draw on the picture with your mouse or finger. It is part of the picture: recordings have it.' : 'Glitch paint is off (what you drew stays; clear removes it).'); });
+  $('glpkind').addEventListener('change', () => { if (!glpOn()) { $('glpon').value = 'on'; $('glpon').dispatchEvent(new Event('change')); } note({ cells: 'cells: colours chasing each other in an embossed mass, with hot streaks.', mosh: 'mosh: the picture under the trail, smeared and sorted, with stray bright pixels.', crt: 'crt: a broken analogue screen: silver relief, scan lines, a rainbow zigzag.', rays: 'rays: a bright line throwing rays back to where the stroke began.' }[$('glpkind').value]); });
+  $('glpundo').onclick = () => { const h = GLP.hist.pop(); if (!h) return; GLP.K.set(h[0]); GLP.S.set(h[1]); GLP.A.set(h[2]); GLP.C.set(h[3]); GLP.any = true; };
+  $('glpclear').onclick = () => { if (!GLP.K) return; glpSnap(); GLP.K.fill(0); GLP.any = false; note('Cleared.'); };
+}
+glpInit();
 // ═════════════════════════════════════════════════════════════
 //  Score: the sound drawn as a moving score (music → score). A dark spine down the middle swells with the sound,
 //  the swells running out from its centre; on every hit lines shoot out of it with nodes along them, rings pulse on
@@ -15025,7 +15145,7 @@ $('file').onchange = e => { openFiles([...e.target.files]); e.target.value = '';
   // ── the sheet: one tab per section; each holds the studio's own panels, moved in from the columns and the deck while
   // this is a phone (and put back where they were when it isn't), so every control is here, not a cut-down copy ──
   const panelOf = name => [...document.querySelectorAll('.panel')].find(el => { const b = el.querySelector(':scope > .ttl > b'); return b && b.textContent.trim() === name; });
-  const SECS = [['looks', []], ['style', ['style', '#areapanel']], ['brush', ['brush']], ['source', ['source', '#slots', '#vtl']], ['motion', ['motion', 'speed']],
+  const SECS = [['looks', []], ['style', ['style', '#areapanel', '#glppanel']], ['brush', ['brush']], ['source', ['source', '#slots', '#vtl']], ['motion', ['motion', 'speed']],
     ['path', ['path']], ['frame', ['frame', 'camera']], ['music', ['music']], ['rec', ['rec', '#stoppanel']], ['out', ['out', '#presets']]];
   const sheet = $('sheet'), body = $('sheetBody'), tabs = sheet.querySelector('.sheet-tabs'), homes = new Map(); let sec = 'looks';
   const els = s => s.map(n => n[0] === '#' ? $(n.slice(1)) : panelOf(n)).filter(Boolean);
