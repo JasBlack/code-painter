@@ -10285,14 +10285,18 @@ async function areaTap(u, v) {
   } catch (e) { areaNote('Tapping things needs a model that could not load here: ' + (e && e.message || e)); }
 }
 // ── the marks drawn over the stage while you work (never in a recording): the stroke being made, the shapes' frames ──
+// the marks (a shape's dashed outline, its handle) show only while the pointer is at work on the picture and for a moment
+// after: left alone, the area has no outline at all — only the style inside it shows where it is
+function areaMark() { AREA.seen = performance.now(); clearTimeout(AREA.hideT); AREA.hideT = setTimeout(areaUI, 1500); }
 function areaUI() {
   const c = $('areaui'); if (!c || c.hidden) return;
+  const marks = performance.now() - (AREA.seen || 0) < 1450;
   const r = c.getBoundingClientRect(), dp = Math.min(2, devicePixelRatio || 1), W = Math.max(2, Math.round(r.width * dp)), H = Math.max(2, Math.round(r.height * dp));
   if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
   const x = c.getContext('2d'); x.clearRect(0, 0, W, H); const b = AREA.b; if (!b || !SW) return;
   const k = W / SW, bw = b.w * k, bh = b.h * k, tool = $('areatool').value;
   x.save(); x.translate(b.x * k, b.y * k); x.lineJoin = x.lineCap = 'round';
-  if (tool === 'move') AREA.items.forEach((it, i) => {
+  if (tool === 'move' && marks) AREA.items.forEach((it, i) => {
     if (!it.x && it.x !== 0 || it.t === 'brush' || it.t === 'lasso' || it.t === 'tap') return;
     const P = areaPts(it, bw, bh, false); x.beginPath(); P.forEach((p, j) => j ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath();
     x.setLineDash([]); x.lineWidth = 3 * dp; x.strokeStyle = 'rgba(0,0,0,.55)'; x.stroke(); x.setLineDash([6 * dp, 5 * dp]); x.lineWidth = 1.5 * dp; x.strokeStyle = i === AREA.sel ? COL.accent : '#fff'; x.stroke(); x.setLineDash([]);
@@ -10301,8 +10305,7 @@ function areaUI() {
   const cur = AREA.cur;
   if (cur && cur.pts) {
     x.beginPath(); cur.pts.forEach((p, j) => j ? x.lineTo(p[0] * bw, p[1] * bh) : x.moveTo(p[0] * bw, p[1] * bh));
-    if (cur.t === 'lasso') { x.closePath(); x.fillStyle = 'rgba(61,254,160,.22)'; x.fill(); x.lineWidth = 2 * dp; x.strokeStyle = COL.accent; x.stroke(); }
-    else { x.lineWidth = Math.max(1, cur.w * bw); x.strokeStyle = cur.erase ? 'rgba(255,70,90,.4)' : 'rgba(61,254,160,.4)'; if (cur.pts.length === 1) x.lineTo(cur.pts[0][0] * bw + 0.01, cur.pts[0][1] * bh); x.stroke(); }
+    if (cur.t === 'lasso') { x.closePath(); x.lineWidth = 1.5 * dp; x.strokeStyle = 'rgba(255,255,255,.7)'; x.stroke(); }
   }
   if ((tool === 'brush' || tool === 'erase') && AREA.hover) { const rad = Math.max(2, +$('areasize').value / 200 * bw / 2); x.beginPath(); x.arc(AREA.hover[0] * bw, AREA.hover[1] * bh, rad, 0, 7); x.lineWidth = 3 * dp; x.strokeStyle = 'rgba(0,0,0,.5)'; x.stroke(); x.lineWidth = 1.5 * dp; x.strokeStyle = '#fff'; x.stroke(); }
   x.restore();
@@ -10314,7 +10317,7 @@ function areaInit() {
   const isShape = it => it && it.t !== 'brush' && it.t !== 'lasso' && it.t !== 'tap';
   let drag = null;
   c.addEventListener('pointerdown', e => {
-    const p = pt(e); if (!p) return; e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (er) { /* gone already */ }
+    const p = pt(e); if (!p) return; areaMark(); e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (er) { /* gone already */ }
     const t = tool(), b = AREA.b;
     if (t === 'tap') { areaTap(p[0], p[1]); return; }
     if (t === 'move') {
@@ -10330,20 +10333,20 @@ function areaInit() {
     AREA.items.push(AREA.cur); drag = { kind: 'draw' }; areaTouch();
   });
   c.addEventListener('pointermove', e => {
-    const p = pt(e); if (!p) return; AREA.hover = p;
+    const p = pt(e); if (!p) return; AREA.hover = p; areaMark();
     if (!drag) { areaUI(); return; }
     if (drag.kind === 'draw') { const q = AREA.cur.pts[AREA.cur.pts.length - 1]; if (Math.hypot(p[0] - q[0], p[1] - q[1]) > 0.004) { AREA.cur.pts.push(p); AREA.ver++; } }
     else if (drag.kind === 'move') { drag.it.x = Math.max(-0.2, Math.min(1.2, p[0] - drag.dx)); drag.it.y = Math.max(-0.2, Math.min(1.2, p[1] - drag.dy)); AREA.ver++; }
     else { const ar = AREA.b.w / AREA.b.h; drag.it.w = Math.max(0.05, Math.abs(p[0] - drag.it.x) * 2); drag.it.h = Math.max(0.05, Math.abs(p[1] - drag.it.y) / ar * 2); AREA.ver++; }
     areaUI();
   });
-  const up = () => { if (drag && drag.kind === 'draw' && AREA.cur && AREA.cur.t === 'lasso' && AREA.cur.pts.length < 3) AREA.items.pop(); drag = null; AREA.cur = null; AREA.ver++; areaUI(); };
+  const up = () => { if (drag && drag.kind === 'draw' && AREA.cur && AREA.cur.t === 'lasso' && AREA.cur.pts.length < 3) AREA.items.pop(); drag = null; AREA.cur = null; AREA.ver++; areaMark(); areaUI(); };
   c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
   c.addEventListener('pointerleave', () => { AREA.hover = null; areaUI(); });
-  c.addEventListener('wheel', e => { const it = AREA.items[AREA.sel]; if (tool() !== 'move' || !isShape(it)) return; e.preventDefault(); const f = Math.exp(-e.deltaY * 0.0015); it.w = Math.max(0.05, Math.min(3, it.w * f)); it.h = Math.max(0.05, Math.min(3, it.h * f)); AREA.ver++; areaUI(); }, { passive: false });
+  c.addEventListener('wheel', e => { const it = AREA.items[AREA.sel]; if (tool() !== 'move' || !isShape(it)) return; areaMark(); e.preventDefault(); const f = Math.exp(-e.deltaY * 0.0015); it.w = Math.max(0.05, Math.min(3, it.w * f)); it.h = Math.max(0.05, Math.min(3, it.h * f)); AREA.ver++; areaUI(); }, { passive: false });
   c.addEventListener('dblclick', () => { if (tool() === 'move' && AREA.sel >= 0) { areaSnap(); AREA.items.splice(AREA.sel, 1); AREA.sel = -1; areaTouch(true); } });
   for (const bt of document.querySelectorAll('[data-ashape]')) bt.onclick = () => {
-    areaSnap(); const t = bt.dataset.ashape, ar = AREA.b ? AREA.b.w / AREA.b.h : 0.8, w = t === 'rect' ? 0.42 : 0.46;
+    areaMark(); areaSnap(); const t = bt.dataset.ashape, ar = AREA.b ? AREA.b.w / AREA.b.h : 0.8, w = t === 'rect' ? 0.42 : 0.46;
     AREA.items.push({ t, x: 0.5, y: 0.45, w, h: t === 'rect' ? Math.min(0.9 / ar, w * 1.5) : w, seed: 1 + Math.random() * 50 }); AREA.sel = AREA.items.length - 1;
     $('areatool').value = 'move'; $('areatool').dispatchEvent(new Event('change')); areaTouch();
     areaNote('Drag the shape where you want it; its corner handle (or the wheel) sizes it; double-click removes it.');
