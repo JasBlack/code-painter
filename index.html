@@ -385,6 +385,8 @@
   #phflip { display: none; }
   body.phone.camon #phflip { position: absolute; right: 8px; bottom: 8px; z-index: 6; width: 38px; height: 38px; padding: 0; border-radius: 50%; background: #000b; color: #fff; border: 1px solid #fff3; box-shadow: 0 2px 8px #0008; display: grid; place-items: center; -webkit-tap-highlight-color: transparent; cursor: pointer; }
   #phflip .led { fill: var(--accent); stroke: none; }
+  #phlite { display: none; }
+  body.phone #phlite:not([hidden]) { display: block; position: absolute; left: 8px; top: 8px; z-index: 6; height: 22px; padding: 0 9px; border-radius: 11px; background: #000b; color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); font: 600 10px 'IBM Plex Mono', monospace; -webkit-tap-highlight-color: transparent; cursor: pointer; }
   /* looks: six picture tiles in one row */
   #phone #phlooks { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
   #phone #phlooks button { height: auto; padding: 0; display: block; text-align: center; overflow: hidden; border-radius: 9px; }
@@ -896,7 +898,7 @@
       </span>
     </div>
   </div>
-  <main><button type="button" id="phflip" title="Front / back camera" aria-label="Switch between the front and back camera"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 7.6h3.1l1.6-2.4h8.2l1.6 2.4h3.1a1 1 0 0 1 1 1v9.8a1 1 0 0 1-1 1H3.2a1 1 0 0 1-1-1V8.6a1 1 0 0 1 1-1z"/><path d="M7.9 12.2a4.3 4.3 0 0 1 7.6-1.5"/><path d="M16.1 14.6a4.3 4.3 0 0 1-7.6 1.5"/><path d="M15.7 8.5v2.3h-2.3"/><path d="M8.3 18.3V16h2.3"/><circle class="led" cx="12" cy="13.4" r="1.25"/></svg></button><div id="stagewrap">
+  <main><button type="button" id="phlite" hidden title="Drawn lighter to keep up on this phone · tap: full quality (it may lag)">⚡ lite</button><button type="button" id="phflip" title="Front / back camera" aria-label="Switch between the front and back camera"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 7.6h3.1l1.6-2.4h8.2l1.6 2.4h3.1a1 1 0 0 1 1 1v9.8a1 1 0 0 1-1 1H3.2a1 1 0 0 1-1-1V8.6a1 1 0 0 1 1-1z"/><path d="M7.9 12.2a4.3 4.3 0 0 1 7.6-1.5"/><path d="M16.1 14.6a4.3 4.3 0 0 1-7.6 1.5"/><path d="M15.7 8.5v2.3h-2.3"/><path d="M8.3 18.3V16h2.3"/><circle class="led" cx="12" cy="13.4" r="1.25"/></svg></button><div id="stagewrap">
     <canvas id="stage" width="1920" height="1080" aria-label="The painting being built, the original image, and the code that paints it"></canvas>
     <div id="guides" hidden aria-hidden="true"><div class="g top"><span>Instagram header</span></div><div class="g bottom"><span>username · caption · audio</span></div><div class="g right"><span>buttons</span></div></div>
   </div></main>
@@ -1646,7 +1648,7 @@ window.MP4REC = (() => {
 <script>
 'use strict';
 // ─────────────────────────────────────────────────────────────
-//  Paint by JAS.BLACK — studio. Version 4.52.1 (see CHANGELOG.md in the release zip).
+//  Paint by JAS.BLACK — studio. Version 4.53.0 (see CHANGELOG.md in the release zip).
 //  Auto-paint: any image -> painter-worker.js rebuilds it shape by shape;
 //              every shape is a line of code (E/B/T/R/S calls on a tiny runtime).
 //  Replay:     a hand-coded piece (recreate/pieces/sNN.js) re-run op by op in
@@ -1664,7 +1666,7 @@ const stage = $('stage'), STAGE_X = stage.getContext('2d');
 let X = STAGE_X;      // (pointed at the send canvas while the painting is drawn there: see SEND)
 const MONO = '"Cascadia Mono", Consolas, "SF Mono", Menlo, monospace';
 // the stage colours (neon mono: green + purple on near-black; the toolbar uses the same colours via CSS)
-const APP_VERSION = '4.52.1', FOOTER = `Paint by Jas Black`;
+const APP_VERSION = '4.53.0', FOOTER = `Paint by Jas Black`;
 { const v = document.getElementById('appver'); if (v) v.textContent = 'v' + APP_VERSION; } // shown while the title is hovered
 const THEMES = {
   neon: { bg: '#0b0b0c', panel: '#141517', panel2: '#0f1011', line: '#26272a', fg: '#ececf0', dim: '#6f6f7a', accent: '#39ff88', accent2: '#8b6cff',
@@ -13108,6 +13110,30 @@ function frame(now, ts = now) {
 // a slow computer: when our own work per frame stays over the frame budget, heavy styles' strokes land without their arrival animation
 // (the stroke is drawn once instead of every frame while it travels), until it keeps up again
 const LAG = { ema: 8, lite: false };
+// a phone: the stage is drawn at the screen's own pixels (no more), and a step or two lower while the frames can't keep up
+// (under ~40 fps for a second and a half); back up after a long smooth spell. Live only: a render (⏺ offline) is always
+// drawn at its full size, and nothing changes in the middle of a real-time recording. The lite badge on the painting
+// turns it off (full size, however it runs)
+const PG = { off: false, lvl: 0, ema: 16.7, last: 0, bad: 0, good: 0 };
+const PG_STEP = [1, 0.72, 0.55];
+function liveRS() {
+  if (!document.body.classList.contains('phone') || PG.off) return 1;
+  const base = Math.min(1, stage.clientWidth * Math.min(3, devicePixelRatio || 1) / Math.max(1, SW));
+  return Math.max(0.4, (base || 1) * PG_STEP[PG.lvl]);
+}
+function pgApply() {
+  if (OFF.on || (S.rec && !S.rec.offline)) return;
+  const v = liveRS(); if (Math.abs(v - RS) > 0.01) { RS = v; applyStageSize(true); }
+  const b = $('phlite'); if (b) b.hidden = !(PG.lvl > 0 && !PG.off && document.body.classList.contains('phone'));
+}
+function pgFrame(now) {
+  const dt = now - PG.last; PG.last = now;
+  if (!document.body.classList.contains('phone') || PG.off || OFF.on || document.hidden || dt > 500 || !S.running || (S.rec && !S.rec.offline)) { PG.bad = PG.good = 0; return; }
+  PG.ema = PG.ema * 0.9 + dt * 0.1;
+  if (PG.ema > 25) { PG.bad += dt; PG.good = 0; } else if (PG.ema < 19) { PG.good += dt; PG.bad = 0; } else PG.bad = PG.good = 0;
+  if (PG.bad > 1500 && PG.lvl < PG_STEP.length - 1) { PG.lvl++; PG.bad = 0; PG.ema = 16.7; pgApply(); }
+  else if (PG.good > 12000 && PG.lvl > 0) { PG.lvl--; PG.good = 0; pgApply(); }
+}
 const HEAVY = new Set(['pencil', 'charcoal', 'pastel', 'pen', 'ink', 'wash', 'wet', 'thread', 'hylics', 'lens', 'crystal', 'frost', 'embroid', 'glass', 'scribble', 'halftone', ...Object.keys(RELIEF)]);
 function frameBody(now) {
   const t0 = performance.now(), dt = Math.min(100, now - lastNow); lastNow = now;
@@ -13117,6 +13143,7 @@ function frameBody(now) {
   LAG.ema = LAG.ema * 0.9 + (performance.now() - t0) * 0.1;
   if (!LAG.lite && LAG.ema > 26) { LAG.lite = true; if (S.mode === 'auto' && S.running) $('hint').textContent = 'This is a lot to draw: the heavy styles are drawn in with a plain motion to keep up (a lighter style, fewer shapes or the fast detail also help).'; }
   else if (LAG.lite && LAG.ema < 13) LAG.lite = false;
+  pgFrame(now);
 }
 // the window hidden (another app in front of it, minimised, on another desktop): the browser stops drawing it, which
 // froze a recording (its frames repeat) and the feed to Resolume. While either is running a small worker's clock keeps
@@ -13795,7 +13822,7 @@ async function renderOffline() {
   const vt = OFF.t0 + Math.max(0, frames - 1) * dt, song = OFF.aPlaying, at = OFF.aT;     // (the last frame that was made)
   if (STOP.run && STOP.tw && STOP.nd > 4) { const px = (+$('rsize').value || 1080) / 1080, s1 = ((performance.now() - STOP.tw) / 1000 / STOP.nd - 0.1 * px * px) / STOP.est.per, old = +store('cp-stopcal') || 0; if (s1 > 0 && isFinite(s1)) store('cp-stopcal', String(old ? old * 0.5 + s1 * 0.5 : s1)); }     // (this computer's real pace, for the next estimate)
   STOP.tw = 0;
-  RS = 1; applyStageSize(true); STOP.run = false; STOP.jit = null; STOP.flk = 1;
+  RS = liveRS(); applyStageSize(true); STOP.run = false; STOP.jit = null; STOP.flk = 1;
   OFF.on = false; OFF.pcm = null; const T = OFF.timers; OFF.timers = []; OFF.parked = 0; for (const x of T) x.r();
   S.rec = null; document.body.classList.remove('rendering'); recIdle();
   rebase(performance.now() - vt);
@@ -14550,11 +14577,11 @@ $('file').onchange = e => { openFiles([...e.target.files]); e.target.value = '';
     const m = document.querySelector('meta[name=viewport]'); if (m) m.content = 'width=device-width, initial-scale=1, maximum-scale=1';
   }
   const segOn = (id, v) => document.querySelectorAll(`#${id} button`).forEach(b => b.classList.toggle('on', b.dataset.v === v));
-  const apply = () => { setLayout(P.frame, false); setDisplay(P.view, false); segOn('phview', P.view); segOn('phframe', P.frame); };
+  const apply = () => { setLayout(P.frame, false); setDisplay(P.view, false); segOn('phview', P.view); segOn('phframe', P.frame); setTimeout(pgApply, 50); };
   function set(on) {
     document.body.classList.toggle('phonesize', phoneSize());
     if (on === P.on) return;
-    P.on = on; document.body.classList.toggle('phone', on); placeSheet(on);
+    P.on = on; document.body.classList.toggle('phone', on); placeSheet(on); setTimeout(pgApply, 50);
     if (on) { P.keep = { layout: document.body.dataset.layout, display: DISPLAY }; apply(); }
     if (on && !P.free) { P.free = true; const r = $('reelsec'); if (+r.value) { r.value = 0; r.dispatchEvent(new Event('input', { bubbles: true })); } $('pacing').value = 'strokes'; $('pacing').dispatchEvent(new Event('change')); }      // (a phone starts with the length free and the strokes pacing: the speed slider sets the pace)
     else if (P.keep) { setLayout(P.keep.layout, false); setDisplay(P.keep.display, false); }
@@ -14606,6 +14633,8 @@ $('file').onchange = e => { openFiles([...e.target.files]); e.target.value = '';
   $('phrec').onclick = () => $('rec').click();
   new MutationObserver(() => { const on = $('rec').classList.contains('on'); $('phrec').classList.toggle('on', on); $('phrec').lastChild.textContent = on ? 'STOP' : 'REC'; $('phrec').title = $('rec').textContent.trim() || 'record'; }).observe($('rec'), { attributes: true, childList: true, subtree: true });
   // the camera's flip key (on the painting while the camera paints): front ⇄ back
+  $('phlite').onclick = () => { PG.off = true; PG.lvl = 0; pgApply(); $('hint').textContent = 'Full quality: drawn at full size from now on (it may lag on this phone). Reload to let it go lighter again.'; };
+  addEventListener('resize', () => setTimeout(pgApply, 100));
   $('phflip').onclick = () => { LIVE.face = LIVE.face === 'environment' ? 'user' : 'environment'; startLive('camera'); };
   // (a picture is saved at 4K on a phone: 8K is more than a phone's memory likes)
   $('phsave').onclick = () => {
@@ -15145,7 +15174,7 @@ async function open3D(file) {
   $('hint').textContent = 'Opening the 3D viewer…'; loading('3d');
   try {
     if (location.protocol === 'file:') throw new Error('the 3D input needs the page opened from a web address (a host, or a local server), not from the disk');
-    const V = await import('./viewer3d.js?v=4.52.1');
+    const V = await import('./viewer3d.js?v=4.53.0');
     stopLive();
     LIVE.view3d = await V.open(file, stage);
   } catch (e) { loading(false); $('hint').textContent = `Couldn't open that 3D file (${e.message}).`; return; }
