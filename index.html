@@ -724,8 +724,8 @@
         <label class="key" data-cat="graphic" title="string art: long straight threads crossing the picture"><input type="checkbox" value="string"><span class="led"></span>string</label>
         <label class="key" data-cat="graphic" title="torn paper: cut-out pieces with a white torn edge and a soft shadow"><input type="checkbox" value="paper"><span class="led"></span>paper</label>
         <label class="key" data-cat="graphic" title="bokeh: out-of-focus lights, soft discs with a bright rim"><input type="checkbox" value="bokeh"><span class="led"></span>bokeh</label>
-        <label class="key" data-cat="graphic" title="glitch cells: the picture painted in pixel cells — patches of each colour, embossed, with hot streaks shooting out sideways"><input type="checkbox" value="gcells"><span class="led"></span>g·cells</label>
-        <label class="key" data-cat="graphic" title="glitch mosh: the picture painted in loose pixels — stray bright ones, rows smeared sideways, pixels thrown off the edges"><input type="checkbox" value="gmosh"><span class="led"></span>g·mosh</label>
+        <label class="key" data-cat="graphic" title="glitch spray: a spray can that sprays pixels instead of paint — a solid pixelled body in embossed patches, overspray of loose pixels round it, spatters, drips of pixels running down, and now and then a hot streak"><input type="checkbox" value="gcells"><span class="led"></span>g·spray</label>
+        <label class="key" data-cat="graphic" title="glitch mosh: the pixel spray again, with stray rainbow pixels in the mix and rows smeared sideways"><input type="checkbox" value="gmosh"><span class="led"></span>g·mosh</label>
         <label class="key" data-cat="graphic" title="glitch rays: bright pixelled lines, each throwing a fan of rays to one spot beside it"><input type="checkbox" value="grays"><span class="led"></span>g·rays</label>
         <label class="key" data-cat="graphic" title="glitch rgb: a brush whose colour breaks into a rainbow zigzag of cells, like chroma moiré on an old TV"><input type="checkbox" value="grgb"><span class="led"></span>g·rgb</label>
         <label class="key" data-cat="graphic" title="glitch silver: a brush of embossed, silvery scan rows, lit from one side with a hard dark shadow"><input type="checkbox" value="gsilver"><span class="led"></span>g·silver</label>
@@ -4233,13 +4233,13 @@ const GLV = new Map();
 function glVar(c) {          // a colour's family: itself, lighter, darker, two turned hues, and pushed to full colour
   let v = GLV.get(c); if (v) return v;
   const [r, g, b] = hexRgb(c), m = (r + g + b) / 3, hx = (p, q, s) => '#' + [p, q, s].map(n => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0')).join('');
-  v = [c, mixHex(c, '#ffffff', 0.38), mixHex(c, '#000000', 0.42), hx((r + g) / 2, (g + b) / 2, (b + r) / 2 + 30), hx((r + b) / 2 + 30, (g + r) / 2, (b + g) / 2), hx(m + (r - m) * 2.4, m + (g - m) * 2.4, m + (b - m) * 2.4)];
-  v.lit = v.map(h => mixHex(h, '#ffffff', 0.55)); v.drk = v.map(h => mixHex(h, '#000000', 0.55));
+  v = [c, mixHex(c, '#ffffff', 0.22), mixHex(c, '#000000', 0.26), hx((r + g) / 2, (g + b) / 2, (b + r) / 2 + 30), hx((r + b) / 2 + 30, (g + r) / 2, (b + g) / 2), hx(m + (r - m) * 2.4, m + (g - m) * 2.4, m + (b - m) * 2.4)];
+  v.lit = v.map(h => mixHex(h, '#ffffff', 0.3)); v.drk = v.map(h => mixHex(h, '#000000', 0.32));
   if (GLV.size > 4000) GLV.clear(); GLV.set(c, v); return v;
 }
 function glitchCells(x, q, u, dir, kind) {
   const [c, , o] = colsOf(q), a = q.args, G = kind === 'mosh' ? 5 : 4, V = glVar(c), sd = (rngFor(a)() * 2147483647) | 0, HS = (i, k) => glH(i, k, sd);
-  const { rows, end, w } = glitchRows(q, u, dir, kind === 'rays' ? 0.42 : 1, G), P = new Map(), put = (col, X0, i, n = 1) => { let p = P.get(col); if (!p) P.set(col, p = new Path2D()); p.rect(X0 * G, i * G, G * n, G); };
+  const { rows, end, w } = glitchRows(q, u, dir, kind === 'rays' ? 0.42 : 0.62, G), P = new Map(), put = (col, X0, i, n = 1) => { let p = P.get(col); if (!p) P.set(col, p = new Path2D()); p.rect(X0 * G, i * G, G * n, G); };
   x.save(); x.globalAlpha = o;
   if (kind === 'rays') {     // every point of the line throws a ray back to where the stroke began
     let pts = [], ax, ay;
@@ -4255,19 +4255,42 @@ function glitchCells(x, q, u, dir, kind) {
   for (const [i, r] of rows) for (const [s0, s1] of r) {
     const X0 = Math.round(s0 / G), X1 = Math.max(X0, Math.round(s1 / G) - 1);
     for (let X = X0; X <= X1; X++) {
-      const h = glH(X, i, 77), edge = Math.min(X - X0, X1 - X); if (edge < 2 && h < 0.45) continue;        // (a ragged, pixelled edge)
+      const h = glH(X, i, 77), edge = Math.min(X - X0, X1 - X); if (edge < 1 && h < 0.4) continue;        // (a pixelled edge)
       let col;
-      if (mosh) { const hh = glH((X + (i & 3)) >> 2, i, 78); col = h > 0.955 ? GL_PAL[(h * 600 | 0) % 6] : hh > 0.84 ? V[1] : hh > 0.7 ? V[2] : hh > 0.62 ? V[5] : c; }       // (stray bright pixels in the picture's colour)
+      if (mosh) { const hh = glH((X + (i & 3)) >> 2, i, 78); col = h > 0.97 ? GL_PAL[(h * 600 | 0) % 6] : hh > 0.9 ? V[1] : hh > 0.8 ? V[2] : hh > 0.75 ? V[5] : c; }       // (stray bright pixels in the picture's colour)
       else {                 // patches of the colour's family, embossed: lit along their upper left, dark along their lower right
-        const pa = (X, i) => glH((X + ((glH(i >> 1, 3, 31) * 5) | 0)) / 5 | 0, (i + ((glH(X >> 1, 4, 31) * 5) | 0)) / 4 | 0, 31), pid = pa(X, i), pul = pa(X - 1, i - 1), pdr = pa(X + 1, i + 1), bi = [0, 0, 3, 4, 5, 0, 1, 2][(pid * 8) | 0];
+        const pa = (X, i) => glH((X + ((glH(i >> 1, 3, 31) * 5) | 0)) / 5 | 0, (i + ((glH(X >> 1, 4, 31) * 5) | 0)) / 4 | 0, 31), pid = pa(X, i), pul = pa(X - 1, i - 1), pdr = pa(X + 1, i + 1), bi = [0, 0, 0, 0, 0, 5, 1, 2, 0, 0, 3, 4][(pid * 12) | 0];
         col = pul < pid - 0.12 ? V.lit[bi] : pdr < pid - 0.12 ? V.drk[bi] : V[bi];
       }
       put(col, X, i);
     }
     // off to the side: a hot streak (cells), a smear of the row's colour and loose pixels (mosh)
     const hr = HS(i, 5), sg = glH(i, 6, 77) < 0.75 ? 1 : -1, from = sg > 0 ? X1 + 1 : X0 - 1;
-    if (!mosh && hr < 0.13) { const L = 3 + Math.floor(HS(i, 7) ** 2 * Math.min(60, w * 2.2 / G + 8)); put(hot[(HS(i, 8) * hot.length) | 0], sg > 0 ? from : from - L + 1, i, L); }
-    if (mosh) { if (hr < 0.3) { const L = 2 + Math.floor(HS(i, 7) * Math.min(26, w / G + 4)); put(HS(i, 9) < 0.25 ? V[5] : c, sg > 0 ? from : from - L + 1, i, L); } for (let k = 0, n = 1 + ((HS(i, 10) * 4) | 0); k < n; k++) { const d = 2 + Math.floor(HS(i, 11 + k) ** 2 * Math.min(40, w * 1.6 / G + 6)); put(HS(i, 20 + k) < 0.35 ? GL_PAL[(HS(i, 30 + k) * 6) | 0] : V[(HS(i, 40 + k) * 3) | 0], HS(i, 50 + k) < 0.5 ? X0 - d : X1 + d, i); } }
+    if (!mosh && hr < 0.022) { const L = 3 + Math.floor(HS(i, 7) ** 2 * Math.min(60, w * 2.2 / G + 8)); put(hot[(HS(i, 8) * hot.length) | 0], sg > 0 ? from : from - L + 1, i, L); }
+    if (mosh) { if (hr < 0.12) { const L = 2 + Math.floor(HS(i, 7) * Math.min(26, w / G + 4)); put(HS(i, 9) < 0.25 ? V[5] : c, sg > 0 ? from : from - L + 1, i, L); } for (let k = 0, n = (HS(i, 10) * 2) | 0; k < n; k++) { const d = 2 + Math.floor(HS(i, 11 + k) ** 2 * Math.min(40, w * 1.6 / G + 6)); put(HS(i, 20 + k) < 0.35 ? GL_PAL[(HS(i, 30 + k) * 6) | 0] : V[(HS(i, 40 + k) * 3) | 0], HS(i, 50 + k) < 0.5 ? X0 - d : X1 + d, i); } }
+  }
+  // the spray: like the can's — a solid body, then overspray thinning out round it, a few spatters, and drips running
+  // down from a heavy stroke — only every droplet is a square pixel on the screen grid
+  const R = rngFor(a), gs = () => (R() + R() + R() - 1.5) / 1.5, pick = () => { const h = R(); return mosh && h < 0.1 ? GL_PAL[(R() * 6) | 0] : h < 0.74 ? c : h < 0.84 ? V[1] : h < 0.94 ? V[2] : V[5]; };
+  const px = (X, Y, col, n = 1) => put(col, Math.floor(X / G), Math.floor(Y / G), n);
+  let path, rad;
+  if (q.t === 'S') {
+    let [x0, y0, x1, y1, x2, y2] = a; if (dir < 0) [x0, y0, x2, y2] = [x2, y2, x0, y0];
+    const len = Math.hypot(x1 - x0, y1 - y0) + Math.hypot(x2 - x1, y2 - y1), N = Math.max(2, Math.min(260, Math.ceil(len / (G * 0.7)))); rad = Math.max(G, a[6] / 2);
+    path = k => { const s = k / N, v = 1 - s; return [v * v * x0 + 2 * v * s * x1 + s * s * x2, v * v * y0 + 2 * v * s * y1 + s * s * y2]; }; path.n = N;
+  } else {
+    const [ecx, ecy, erx, ery, rot] = a, isE = q.t === 'E' || q.t === 'B', Pl = isE ? null : SHP.poly({ t: q.t, p: a }), bb = isE ? null : boxOf(Pl), N = 60; rad = Math.max(G, (isE ? Math.min(erx, ery) : Math.min(bb.w, bb.h)) * 0.22);
+    path = k => { const t = k / N * 6.2832; if (isE) { const ex = Math.cos(t) * erx * 0.8, ey = Math.sin(t) * ery * 0.8; return [ecx + ex * Math.cos(rot) - ey * Math.sin(rot), ecy + ex * Math.sin(rot) + ey * Math.cos(rot)]; } const j = (Math.floor(k / N * (Pl.length / 2)) % (Pl.length / 2)) * 2; return [bb.cx + (Pl[j] - bb.cx) * 0.8, bb.cy + (Pl[j + 1] - bb.cy) * 0.8]; }; path.n = N;
+  }
+  const per = Math.max(1, Math.min(8, Math.round(rad / G * 0.8)));
+  for (let k = 0, K = Math.ceil(path.n * u); k <= K; k++) {
+    const [qx, qy] = path(k);
+    for (let m = 0; m < per; m++) { const an = R() * 6.2832, d = rad * (0.5 + 0.8 * Math.abs(gs())); px(qx + Math.cos(an) * d, qy + Math.sin(an) * d, pick()); }       // (overspray: thick at the body's edge, thin far out)
+    if (R() < 0.05) { const an = R() * 6.2832, d = rad * (1.3 + R() * 1.6), col = pick(); px(qx + Math.cos(an) * d, qy + Math.sin(an) * d, col, 2); px(qx + Math.cos(an) * d, qy + Math.sin(an) * d + G, col, 2); }      // (a spatter: a bigger block thrown off)
+  }
+  if (u >= 1 && rad > G * 1.2 && R() < (q.sub ? 0.1 : 0.42)) for (let dr = 0, nd = R() < 0.3 ? 2 : 1; dr < nd; dr++) {      // (drips: a column of pixels running down)
+    const [dx0, dy0] = path(Math.floor(path.n * (0.15 + R() * 0.7))), L = Math.round(rad * (1.5 + R() * 5) / G), wd = rad > G * 4 && R() < 0.5 ? 2 : 1;
+    for (let k = 0; k < L; k++) px(dx0, dy0 + k * G, k === L - 1 ? V[1] : k % 5 === 4 ? V[2] : mosh && R() < 0.2 ? GL_PAL[(R() * 6) | 0] : c, wd);
   }
   for (const [col, p] of P) { x.fillStyle = col; x.fill(p); }
   x.restore(); return end;
