@@ -59,6 +59,20 @@ Styles are grouped in tabs. Tick several and every stroke picks one of them. Rig
 - **Glass**, **lens** and **crystal** bend the picture behind them.
 - The **brush** menu only changes the plain styles (paint, soft, flat, geo, hatch, string). Every other style draws with its own tool.
 
+## Area: the style on only a part
+
+The **area** panel (bottom of the left column in the console; on a phone, under the style tab) paints the style only where you say. Everywhere else the picture or video shows exactly as it is, so a window of painting can sit inside live footage.
+
+- **area**: *off* / *on*. Turning it on also turns on **under**, so there is no paper inside the area: wherever no stroke has landed yet, the footage shows.
+- **brush · lasso · erase · move · tap**: brush the area on with your mouse or finger; draw round it with the lasso; rub parts out; move and size a dropped shape (its corner handle or the wheel; double-click removes it); or tap a thing in the picture to pick it.
+- **shape**: drop a rectangle, circle, blob, star or heart and drag it into place. Its outline and handle show only while you are working on it and hide a moment after, and they are never in a recording.
+- **edge**: *clean* (sharp), *soft* (the style fades into the picture) or *rough* (the default: a slightly frayed, dry-brush edge).
+- **skip**: press **pick colour**, then tap a colour in the picture that should *not* be painted, such as a green screen or a white page. That part shows the source's own pixels in every frame, with no strokes over it, so it keys out cleanly afterwards. Up to four colours; click a swatch to paint that colour again. **match** sets how close a colour has to be; **spill** sets how far the paint may hang over onto the skipped colour (0 cuts exactly at its edge).
+- **pick**: person, hair, face, skin, clothes, backdrop. These are found again in every frame, so they follow a video. The first pick downloads a model (about 16 MB, once). Tapping other things (a car, a dog) with the **tap** tool adds them; a spot that is not a known thing is picked as a fixed shape that stays where it is.
+- **invert** paints everywhere except the marked areas. **undo** takes back the last mark, **clear** removes everything.
+
+The painter still paints the whole frame; the area decides what of it shows. Areas are part of renders and recordings, but are not kept between sessions or written into exported code.
+
 ## Motion: how a stroke arrives
 
 The options are *draw, glide, sketch, ink, spiral, fall, pop, shard, pixel* and *hilite*. Tick several and each stroke picks one.

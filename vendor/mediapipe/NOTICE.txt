@@ -3,3 +3,8 @@ and the BlazeFace short-range face detector model (blaze_face_short_range.tflite
 Copyright Google LLC. Licensed under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0
 Source: https://github.com/google-ai-edge/mediapipe · https://ai.google.dev/edge/mediapipe/solutions/vision/face_detector
 Used by Paint's "face detail" option; everything runs in the browser, nothing is sent anywhere.
+
+Also: the image segmentation models selfie_multiclass_256x256.tflite (people: hair, skin, face, clothes, background),
+deeplab_v3.tflite (everyday objects) and magic_touch.tflite (the shape under a tap), from MediaPipe's model pages
+(https://ai.google.dev/edge/mediapipe/solutions/vision/image_segmenter · .../interactive_segmenter), Apache License 2.0.
+Used by Paint's "area" panel (pick / tap); they run in the browser, nothing is sent anywhere.

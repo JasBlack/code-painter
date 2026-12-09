@@ -234,6 +234,14 @@
   body:not([data-layout="landscape"]) #stage, body[data-display="painting"] #stage { box-shadow: 0 0 0 1px #6a6b70; }
   #stage.nocursor { cursor: none !important; }
   #stagewrap { position: relative; flex: none; }
+  #areaui { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; z-index: 3; }
+  #areaui[hidden] { display: none; }
+  #areakeys { display: flex; gap: 6px; align-items: center; } #areakeys .keysw { width: 20px; height: 20px; border-radius: 6px; border: 1px solid rgba(255,255,255,.35); padding: 0; cursor: pointer; }
+  #areatolrow[hidden], #areaspillrow[hidden] { display: none; }
+  #areapick { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  #areapick .key { width: auto; min-width: 0; padding-left: 4px; padding-right: 4px; white-space: nowrap; overflow: hidden; text-overflow: clip; }
+  #areatoolrow > * { flex: 1; min-width: 0; } #areatoolrow .seg { display: flex; } #areatoolrow .seg button { flex: 1; min-width: 0; padding-left: 4px; padding-right: 4px; justify-content: center; }
+  #areapick .key.on { color: var(--text); border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
   #guides { position: absolute; inset: 0; pointer-events: none; border-radius: 4px; overflow: hidden; }
   #guides[hidden] { display: none; }
   #guides .g { position: absolute; background: rgba(255, 70, 110, .14); outline: 1px dashed rgba(255, 110, 140, .75); outline-offset: -1px; display: flex; align-items: center; justify-content: center; }
@@ -252,6 +260,7 @@
   /* presets: four small keys next to the message line */
   .presets { display: flex; align-items: center; gap: 6px; flex: none; }
   .key.sm { width: 30px; height: 30px; border-radius: 7px; padding-bottom: 4px; font-size: 9.5px; font-weight: 600; box-shadow: 0 1.5px 0 var(--keyshadow); }
+  .key.sm.txt { width: auto !important; min-width: 30px; padding-left: 10px !important; padding-right: 10px !important; white-space: nowrap; flex: none; }      /* (a small key with a word on it: as wide as the word needs) */
   .key.sm::before { content: ''; position: absolute; left: 50%; top: 4px; margin-left: -2px; width: 4px; height: 4px; border-radius: 50%; background: var(--ledoff); }
   .key.sm.full::before { background: var(--accent2); box-shadow: 0 0 4px color-mix(in srgb, var(--accent2) 90%, transparent); }
   .key.sm.on::before { background: var(--accent); box-shadow: 0 0 4px color-mix(in srgb, var(--accent) 90%, transparent); }
@@ -808,6 +817,20 @@
     <div class="row" style="flex-wrap: nowrap"><span class="lbl">look</span><button type="button" id="rotogo" class="key" title="Roto look, in one click: hand-painted rotoscoping — stop-motion on twos with a fresh drawing each time, wobble and flicker, dark ground, a few strong colours, bold flat gouache with some spray and splashes. Change anything after">roto</button><button type="button" id="framesgo" class="key" title="Frames look, in one click: every drawing a full fresh painting on twos, its colours re-rolled and flattened, a little wobble — like hand-painted frame-by-frame animation. Keeps your styles: pick graffiti, pencil, pastel…">frames</button></div>
     <button type="button" id="stopest" class="fitnote" title="How long a stop-motion render of this will take, from your computer's own painting speed (measured while it paints)">…</button>
   </div>
+  <div class="panel recp" id="areapanel">
+    <div class="ttl"><b>area</b><span>style only a part</span></div>
+    <div class="row" style="flex-wrap: nowrap" title="Area: the style is painted only inside the areas you mark; everywhere else the picture or video shows as it is. Mark them on the painting itself: brush or lasso them, drop a shape and move it, or tap a thing (a person, their clothes, a car, the background…) to pick it"><span class="lbl">area</span><select id="areaon" data-seg aria-label="Area"><option value="off" selected>off</option><option value="on">on</option></select><label class="key" style="width: auto; padding-left: 10px; padding-right: 10px; white-space: nowrap; flex: none" title="Invert: the style everywhere except the marked areas"><input id="areainv" type="checkbox"><span class="led"></span>invert</label></div>
+    <div class="row" id="areatoolrow" style="flex-wrap: nowrap"><select id="areatool" data-seg data-tight aria-label="Area tool" title="brush: paint the area on with your mouse or finger · lasso: draw round it, the inside is filled · erase: rub parts of it out · move: drag a shape, its corner handle (or the wheel) sizes it · tap: tap a thing in the picture to pick it — a person's hair, face, skin or clothes, a car, a cat, the background — and it is followed through the video"><option value="brush" selected>brush</option><option value="lasso">lasso</option><option value="erase">erase</option><option value="move">move</option><option value="tap">tap</option></select></div>
+    <div class="row" style="flex-wrap: nowrap"><span class="lbl">shape</span><button type="button" class="key sm" data-ashape="rect" title="Drop a rectangle on the picture, then drag it where you want it">▭</button><button type="button" class="key sm" data-ashape="ellipse" title="Drop a circle">●</button><button type="button" class="key sm txt" data-ashape="blob" title="Drop a blob">blob</button><button type="button" class="key sm" data-ashape="star" title="Drop a star">★</button><button type="button" class="key sm" data-ashape="heart" title="Drop a heart">♥</button></div>
+    <div class="row" style="flex-wrap: nowrap"><span class="lbl">size</span><input id="areasize" type="range" min="1" max="40" value="9" style="flex: 1" aria-label="Brush size" title="The size of the brush and the eraser"></div>
+    <div class="row" style="flex-wrap: nowrap"><span class="lbl">edge</span><select id="areaedge" data-seg data-tight aria-label="Edge" title="clean: a sharp edge · soft: the style fades into the picture · rough: a hand-cut, wobbly edge"><option value="clean">clean</option><option value="soft">soft</option><option value="rough" selected>rough</option></select></div>
+    <div class="row" style="flex-wrap: nowrap" title="Skip a colour: pick a colour in the picture that is not to be painted — a green screen, a white page. That part shows exactly as in the picture or video, clean, in every frame"><span class="lbl">skip</span><button type="button" id="areakey" class="key sm txt" title="Then tap the colour in the picture that should not be painted">pick colour</button><span id="areakeys"></span></div>
+    <div class="row" id="areatolrow" style="flex-wrap: nowrap" hidden><span class="lbl">match</span><input id="areatol" type="range" min="8" max="160" value="60" style="flex: 1" aria-label="Colour match" title="How close a colour has to be to the picked one to be skipped: low — only that exact colour · high — its shades too"></div>
+    <div class="row" id="areaspillrow" style="flex-wrap: nowrap" hidden><span class="lbl">spill</span><input id="areaspill" type="range" min="0" max="40" value="2" style="flex: 1" aria-label="Paint spill" title="How far the paint may hang over onto the skipped colour: 0 — cut exactly at its edge · higher — loose stroke ends reach further out over it"></div>
+    <div class="row" style="flex-wrap: nowrap; align-items: flex-start" title="Pick by what it is: these are found in every frame, so they follow the video. Tap a thing in the picture (tool: tap) to add others — a car, a dog, a bike…"><span class="lbl" style="margin-top: 9px">pick</span><div id="areapick"><button type="button" class="key sm" data-acls="person">person</button><button type="button" class="key sm" data-acls="m1">hair</button><button type="button" class="key sm" data-acls="m3">face</button><button type="button" class="key sm" data-acls="m2">skin</button><button type="button" class="key sm" data-acls="m4">clothes</button><button type="button" class="key sm" data-acls="m0">backdrop</button></div></div>
+    <div class="row" style="flex-wrap: nowrap"><span class="lbl"></span><button type="button" id="areaundo" class="key sm txt" title="Take back the last thing marked">undo</button><button type="button" id="areaclear" class="key sm txt" title="Remove every area">clear</button></div>
+    <button type="button" id="areanote" class="fitnote" style="white-space: normal; cursor: default">Mark where the style goes; the rest stays as filmed.</button>
+  </div>
 </aside>
 
 <aside class="col" id="easy" aria-label="Easy controls">
@@ -900,6 +923,7 @@
   </div>
   <main><button type="button" id="phlite" hidden title="Drawn lighter to keep up on this phone · tap: full quality (it may lag)">⚡ lite</button><button type="button" id="phflip" title="Front / back camera" aria-label="Switch between the front and back camera"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 7.6h3.1l1.6-2.4h8.2l1.6 2.4h3.1a1 1 0 0 1 1 1v9.8a1 1 0 0 1-1 1H3.2a1 1 0 0 1-1-1V8.6a1 1 0 0 1 1-1z"/><path d="M7.9 12.2a4.3 4.3 0 0 1 7.6-1.5"/><path d="M16.1 14.6a4.3 4.3 0 0 1-7.6 1.5"/><path d="M15.7 8.5v2.3h-2.3"/><path d="M8.3 18.3V16h2.3"/><circle class="led" cx="12" cy="13.4" r="1.25"/></svg></button><div id="stagewrap">
     <canvas id="stage" width="1920" height="1080" aria-label="The painting being built, the original image, and the code that paints it"></canvas>
+    <canvas id="areaui" hidden aria-label="Mark the area the style is painted in"></canvas>
     <div id="guides" hidden aria-hidden="true"><div class="g top"><span>Instagram header</span></div><div class="g bottom"><span>username · caption · audio</span></div><div class="g right"><span>buttons</span></div></div>
   </div></main>
   <div class="panel vtl" id="vtl" hidden title="The part of the video that plays (and is recorded): drag across it to choose, drag the green handles to adjust, click to jump there, double-click for the whole video">
@@ -1648,7 +1672,7 @@ window.MP4REC = (() => {
 <script>
 'use strict';
 // ─────────────────────────────────────────────────────────────
-//  Paint by JAS.BLACK — studio. Version 4.53.0 (see CHANGELOG.md in the release zip).
+//  Paint by JAS.BLACK — studio. Version 4.54.0 (see CHANGELOG.md in the release zip).
 //  Auto-paint: any image -> painter-worker.js rebuilds it shape by shape;
 //              every shape is a line of code (E/B/T/R/S calls on a tiny runtime).
 //  Replay:     a hand-coded piece (recreate/pieces/sNN.js) re-run op by op in
@@ -1666,7 +1690,7 @@ const stage = $('stage'), STAGE_X = stage.getContext('2d');
 let X = STAGE_X;      // (pointed at the send canvas while the painting is drawn there: see SEND)
 const MONO = '"Cascadia Mono", Consolas, "SF Mono", Menlo, monospace';
 // the stage colours (neon mono: green + purple on near-black; the toolbar uses the same colours via CSS)
-const APP_VERSION = '4.53.0', FOOTER = `Paint by Jas Black`;
+const APP_VERSION = '4.54.0', FOOTER = `Paint by Jas Black`;
 { const v = document.getElementById('appver'); if (v) v.textContent = 'v' + APP_VERSION; } // shown while the title is hovered
 const THEMES = {
   neon: { bg: '#0b0b0c', panel: '#141517', panel2: '#0f1011', line: '#26272a', fg: '#ececf0', dim: '#6f6f7a', accent: '#39ff88', accent2: '#8b6cff',
@@ -9998,9 +10022,302 @@ function paintPanel(b, now, r) {
   if (VZ.mode === 'motion') vizDraw(b, now, r); else if (VZ.on) scorePost(b, now, () => VZ.mode === 'nature' ? natureDraw(b, now) : VZ.mode === 'vector' ? vectorDraw(b, now) : scoreDraw(b, now, VZ.mode === 'organic' ? 'organic' : VZ.mode === 'brush')); else if (S.dg && S.dg.on && S.mode === 'auto' && S.dg.phase !== 'paint') dgDraw(b, now); else paintContent(b, now, r);
   if (SPRAY.wall !== 'none' && S.out && !VZ.on) wallOver(X, b.x, b.y, b.w, b.h);
   if ((GRADE.on || SIGNAL.on || SCOPE.on || LOOK.mode) && (S.out || VZ.on)) { const m = X.getTransform(), r4 = [Math.round(m.a * b.x + m.e), Math.round(m.d * b.y + m.f), Math.round(m.a * b.w), Math.round(m.d * b.h)]; if (S.out) gradeApply(X, ...r4); scopeApply(X, ...r4); lookApply(X, ...r4); signalApply(X, ...r4); }
+  AREA.b = b; if (areaOn()) areaCompose(b);
   X.restore();
   drawRim(b, now, P);
 }
+// ═════════════════════════════════════════════════════════════
+//  Area: the style only inside the areas you mark — everywhere else the picture or video shows as it is. The areas are
+//  marked on the painting itself: brushed or lassoed on, shapes dropped and moved, or things tapped (a person's hair,
+//  face, skin, clothes; a car, a cat…; the background), which are found again in every frame, so they follow a video.
+//  It is one mask (white = styled), kept in the painting's own proportions (0..1 across and down), built again only
+//  when something changes; each frame the source is laid over the painting with the mask cut out of it.
+//  Tapped things: MediaPipe's segmenters, run in the browser (vendor/mediapipe) — the person parts and the everyday
+//  objects in every frame, anything else as the shape found under the tap (that one stays where it is).
+// ═════════════════════════════════════════════════════════════
+const AREA = { keys: [], items: [], classes: new Set(), ver: 0, key: '', cv: null, ov: null, b: null, sel: -1, cur: null, hover: null, hist: [] };
+const SEG = { V: null, files: null, base: '', m: {}, wait: {}, cv: {}, ver: 0, at: 0, ts: 0, key: '' };
+const SEG_FILE = { multi: 'selfie_multiclass_256x256.tflite', lab: 'deeplab_v3.tflite', touch: 'magic_touch.tflite' };
+const SEG_MULTI = ['the background', 'hair', 'skin', 'face', 'clothes', 'accessories'];
+const SEG_LAB = ['background', 'plane', 'bicycle', 'bird', 'boat', 'bottle', 'bus', 'car', 'cat', 'chair', 'cow', 'table', 'dog', 'horse', 'motorbike', 'person', 'plant', 'sheep', 'sofa', 'train', 'screen'];
+const areaSrc = () => { const s = S.list && S.list.length ? itemAt(0) : S.orig; return s && srcW(s) ? s : null; };
+const areaOn = () => $('areaon').value === 'on' && S.mode === 'auto' && !!S.out && (AREA.items.length > 0 || AREA.classes.size > 0 || AREA.keys.length > 0);
+const areaNote = t => { $('areanote').textContent = t; };
+function areaTouch(keep) { AREA.ver++; if (!keep && $('areaon').value !== 'on') { $('areaon').value = 'on'; $('areaon').dispatchEvent(new Event('change')); } areaUI(); }
+function areaSnap() { AREA.hist.push({ items: AREA.items.map(it => ({ ...it, pts: it.pts ? it.pts.slice() : undefined })), classes: [...AREA.classes] }); if (AREA.hist.length > 60) AREA.hist.shift(); }
+// a shape as a closed line of points, in pixels of a W × H painting (x, y: its middle; w, h: its size, both in widths)
+function areaPts(it, W, H, rough) {
+  const cx = it.x * W, cy = it.y * H, rx = it.w * W / 2, ry = it.h * W / 2, P = [], sd = it.seed || 1;
+  const dense = (V, n) => { for (let i = 0; i < V.length; i++) { const a = V[i], b = V[(i + 1) % V.length]; for (let j = 0; j < n; j++) P.push([a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n]); } };
+  if (it.t === 'rect') dense([[cx - rx, cy - ry], [cx + rx, cy - ry], [cx + rx, cy + ry], [cx - rx, cy + ry]], 28);
+  else if (it.t === 'star') { const V = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 0.46 : 1; V.push([cx + Math.cos(a) * rx * r, cy + Math.sin(a) * ry * r]); } dense(V, 10); }
+  else for (let i = 0; i < 112; i++) {
+    const a = i / 112 * Math.PI * 2;
+    if (it.t === 'heart') { const s = Math.sin(a), hx = 16 * s * s * s, hy = 13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a); P.push([cx + hx / 17 * rx, cy - (hy + 2.5) / 14.5 * ry]); }
+    else { const r = it.t === 'blob' ? 0.8 + 0.13 * Math.sin(a * 2 + sd) + 0.09 * Math.sin(a * 3 + sd * 2.3) + 0.05 * Math.sin(a * 5 + sd * 4.1) : 1; P.push([cx + Math.cos(a) * rx * r, cy + Math.sin(a) * ry * r]); }
+  }
+  if (!rough) return P;
+  // a hand-cut edge: every point pushed in or out a little along the line's own normal, in slow and quick waves
+  const N = P.length, amp = Math.max(1, Math.min(rx, ry) * 0.014), Q = [];
+  for (let i = 0; i < N; i++) {
+    const p = P[i], a = P[(i + N - 1) % N], b = P[(i + 1) % N], tx = b[0] - a[0], ty = b[1] - a[1], l = Math.hypot(tx, ty) || 1, t = i / N * Math.PI * 2;
+    const o = amp * (0.5 * Math.sin(t * 3 + sd * 1.7) + 0.32 * Math.sin(t * 7 + sd * 3.1) + 0.22 * Math.sin(t * 17 + sd * 5.3) + 0.14 * Math.sin(t * 41 + sd * 0.7));
+    Q.push([p[0] + ty / l * o, p[1] - tx / l * o]);
+  }
+  return Q;
+}
+// a mask of the whole source frame (a tapped thing) laid where the painting shows it (the painting is the frame cut to fit)
+function areaSrcMask(x, m, W, H, src) {
+  const iw = srcW(src), ih = srcH(src), k = Math.max(W / iw, H / ih), sw = W / k, sh = H / k;
+  x.drawImage(m, (iw - sw) / 2 * m.width / iw, (ih - sh) / 2 * m.height / ih, sw * m.width / iw, sh * m.height / ih, 0, 0, W, H);
+}
+// skipped colours: the colours picked in the picture that are not to be painted (a green screen, a white page). Found
+// again in every frame of the source itself, so that part shows exactly as filmed — clean, no stray strokes over it
+const KEYM = { cv: null, ver: 0, stamp: '' };
+function keyTick(src) {
+  if (!AREA.keys.length) return;
+  const iw = srcW(src), ih = srcH(src), tol = +$('areatol').value, spill = +$('areaspill').value, stamp = [src.currentTime || 0, iw, ih, tol, spill, AREA.keys.join('|'), S.gen].join(':'); if (stamp === KEYM.stamp && !(OFF.on && src.currentTime == null)) return; KEYM.stamp = stamp;
+  const w = Math.min(640, iw), h = Math.max(2, Math.round(w * ih / iw)); KEYM.rd = vzCanvas(KEYM.rd, w, h); KEYM.cv = vzCanvas(KEYM.cv, w, h);
+  const rx = KEYM.rd.getContext('2d', { willReadFrequently: true }); rx.drawImage(src, 0, 0, w, h);
+  const im = rx.getImageData(0, 0, w, h), d = im.data, n = w * h, hi = tol * 1.25, K = AREA.keys; let m = new Uint8Array(n);
+  for (let i = 0, o = 0; i < n; i++, o += 4) { let best = 1e9; for (const k of K) { const dr = d[o] - k[0], dg = d[o + 1] - k[1], db = d[o + 2] - k[2], e = Math.sqrt(dr * dr + dg * dg + db * db); if (e < best) best = e; } m[i] = best <= tol ? 255 : best >= hi ? 0 : 255 * (hi - best) / (hi - tol); }
+  // (drawn back from its edge by the spill, so the paint may hang that far over the edge of what it covers)
+  for (let pass = 0, np = Math.round(spill * w / 640); pass < np; pass++) { const e = new Uint8Array(n); for (let y = 1; y < h - 1; y++) for (let x = 1, i = y * w + 1; x < w - 1; x++, i++) e[i] = Math.min(m[i], m[i - 1], m[i + 1], m[i - w], m[i + w]); for (let x = 0; x < w; x++) { e[x] = m[x]; e[n - 1 - x] = m[n - 1 - x]; } for (let y = 0; y < h; y++) { e[y * w] = m[y * w]; e[y * w + w - 1] = m[y * w + w - 1]; } m = e; }
+  for (let i = 0, o = 0; i < n; i++, o += 4) { d[o] = d[o + 1] = d[o + 2] = 255; d[o + 3] = m[i]; }
+  KEYM.cv.getContext('2d').putImageData(im, 0, 0); KEYM.ver++;
+}
+function areaKeyChips() {
+  const el = $('areakeys'); el.textContent = '';
+  AREA.keys.forEach((k, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'keysw'; b.style.background = `rgb(${k[0]},${k[1]},${k[2]})`; b.title = 'This colour is not painted. Click to paint it again'; b.setAttribute('aria-label', 'Skipped colour, click to remove'); b.onclick = () => { AREA.keys.splice(i, 1); KEYM.stamp = ''; areaKeyChips(); areaTouch(true); }; el.appendChild(b); });
+  $('areatolrow').hidden = $('areaspillrow').hidden = !AREA.keys.length;
+}
+// the colour of the source where the picture was tapped
+function areaKeyPick(u, v) {
+  const src = areaSrc(), b = AREA.b; if (!src || !b || u < 0 || v < 0 || u > 1 || v > 1) return;
+  try {
+    const iw = srcW(src), ih = srcH(src), k = Math.max(b.w / iw, b.h / ih), sx = (iw - b.w / k) / 2 + u * b.w / k, sy = (ih - b.h / k) / 2 + v * b.h / k;
+    KEYM.one = vzCanvas(KEYM.one, 1, 1); const x = KEYM.one.getContext('2d', { willReadFrequently: true }); x.drawImage(src, Math.max(0, sx - 2), Math.max(0, sy - 2), 4, 4, 0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data;
+    if (AREA.keys.length >= 4) AREA.keys.shift(); AREA.keys.push([d[0], d[1], d[2]]); KEYM.stamp = ''; areaKeyChips(); areaTouch();
+    areaNote('That colour is left unpainted: it shows exactly as in the picture. match sets how close a colour has to be, spill how far the paint may hang over it; click the swatch to paint it again.');
+  } catch (e) { areaNote('That picture cannot be read for its colours here.'); }
+}
+function areaMask(W, H, src) {
+  const edge = $('areaedge').value, keyed = AREA.keys.length > 0 && KEYM.cv && src, key = [W, H, AREA.ver, SEG.ver, edge, keyed ? KEYM.ver : 0].join(':');
+  if (AREA.key === key && AREA.cv) return AREA.cv;
+  AREA.cv = vzCanvas(AREA.cv, W, H); const x = AREA.cv.getContext('2d');
+  x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, W, H); x.fillStyle = x.strokeStyle = '#fff'; x.lineCap = x.lineJoin = 'round'; x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+  if (keyed && !AREA.items.length && !AREA.classes.size) x.fillRect(0, 0, W, H);      // (nothing marked: everything is painted, but for the skipped colours)
+  if (AREA.classes.size && src) for (const kind of ['multi', 'lab']) if (SEG.cv[kind]) areaSrcMask(x, SEG.cv[kind], W, H, src);
+  for (const it of AREA.items) {
+    x.globalCompositeOperation = it.erase ? 'destination-out' : 'source-over';
+    if (it.t === 'brush') {
+      x.lineWidth = Math.max(1, it.w * W); x.beginPath();
+      it.pts.forEach((p, i) => i ? x.lineTo(p[0] * W, p[1] * H) : x.moveTo(p[0] * W, p[1] * H));
+      if (it.pts.length === 1) x.lineTo(it.pts[0][0] * W + 0.01, it.pts[0][1] * H);
+      x.stroke();
+    } else if (it.t === 'lasso') { if (it.pts.length > 2) { x.beginPath(); it.pts.forEach((p, i) => i ? x.lineTo(p[0] * W, p[1] * H) : x.moveTo(p[0] * W, p[1] * H)); x.closePath(); x.fill(); } }
+    else if (it.t === 'tap') { if (src) areaSrcMask(x, it.cv, W, H, src); }
+    else { const P = areaPts(it, W, H, edge === 'rough'); x.beginPath(); P.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath(); x.fill(); }
+  }
+  if (keyed) { x.globalCompositeOperation = 'destination-out'; areaSrcMask(x, KEYM.cv, W, H, src); }
+  x.globalCompositeOperation = 'source-over';
+  if (edge === 'rough') {     // a dry-brush edge: the mask a little soft, then cut by a streaky grain, so the edge frays — but only slightly
+    const k = Math.max(1, Math.ceil(W / 720)), w = Math.ceil(W / k), h = Math.ceil(H / k); AREA.tmp = AREA.tmp || [];
+    const a = AREA.tmp[8] = vzCanvas(AREA.tmp[8], w, h), ax = a.getContext('2d', { willReadFrequently: true }), q = AREA.tmp[9] = vzCanvas(AREA.tmp[9], Math.ceil(w / 4), Math.ceil(h / 4)), qx = q.getContext('2d');
+    qx.globalCompositeOperation = 'copy'; qx.imageSmoothingQuality = 'high'; qx.drawImage(AREA.cv, 0, 0, q.width, q.height);
+    ax.globalCompositeOperation = 'copy'; ax.imageSmoothingQuality = 'high'; ax.drawImage(q, 0, 0, w, h);
+    if (!AREA.grain) {        // (256 px, tileable: long thin streaks lying across, and a fine grain)
+      const g = AREA.grain = new Uint8Array(65536), R = rngFor([7, 3, 9, 1, 4, 2]), row = new Float32Array(256);
+      for (let y = 0; y < 256; y++) { let v = R(); for (let x = 0; x < 256; x++) { if (R() < 0.035) v = R(); row[x] = v; } for (let x = 0; x < 256; x++) g[y * 256 + x] = 255 * (0.88 * (row[x] + row[(x + 1) & 255] + row[(x + 2) & 255]) / 3 + 0.12 * R()); }
+    }
+    const im = ax.getImageData(0, 0, w, h), d = im.data, g = AREA.grain;
+    for (let y = 0, i = 3; y < h; y++) for (let x = 0; x < w; x++, i += 4) { const v = d[i]; if (v > 4 && v < 251) { const gx = (x * k) & 255, gy = (y * k) & 255, t = (v - 64 - (g[gy * 256 + gx] + g[gx * 256 + gy]) * 0.25) * 6 + 128; d[i] = t < 0 ? 0 : t > 255 ? 255 : t; } }
+    ax.putImageData(im, 0, 0); x.globalCompositeOperation = 'copy'; x.drawImage(a, 0, 0, W, H); x.globalCompositeOperation = 'source-over';
+  }
+  if (edge === 'soft') {      // (blurred by shrinking it in halves and stretching it back: canvas filters aren't everywhere)
+    let c = AREA.cv, w = W, h = H; AREA.tmp = AREA.tmp || [];
+    for (let i = 0; i < 4 && w > 24 && h > 24; i++) { w = Math.ceil(w / 2); h = Math.ceil(h / 2); const t = AREA.tmp[i] = vzCanvas(AREA.tmp[i], w, h), tx = t.getContext('2d'); tx.globalCompositeOperation = 'copy'; tx.imageSmoothingQuality = 'high'; tx.drawImage(c, 0, 0, w, h); c = t; }
+    if (c !== AREA.cv) { x.globalCompositeOperation = 'copy'; x.drawImage(c, 0, 0, W, H); x.globalCompositeOperation = 'source-over'; }
+  }
+  AREA.key = key; return AREA.cv;
+}
+// each frame, over the finished painting: the source with the marked areas cut out of it (invert: only they are kept)
+function areaCompose(b) {
+  const src = areaSrc(); if (!src) return;
+  const m = X.getTransform(), W = Math.max(2, Math.min(1440, Math.round(b.w * Math.abs(m.a)))), H = Math.max(2, Math.round(W * b.h / b.w));
+  try {
+    segTick(src); keyTick(src);
+    const mask = areaMask(W, H, src);
+    AREA.ov = vzCanvas(AREA.ov, W, H); const o = AREA.ov.getContext('2d');
+    o.globalCompositeOperation = 'copy'; o.fillStyle = '#000'; o.fillRect(0, 0, W, H); o.globalCompositeOperation = 'source-over'; drawCover(o, src, 0, 0, W, H);
+    o.globalCompositeOperation = $('areainv').checked ? 'destination-in' : 'destination-out'; o.drawImage(mask, 0, 0);
+    o.globalCompositeOperation = 'source-over';
+    X.drawImage(AREA.ov, b.x, b.y, b.w, b.h);
+  } catch (e) { /* a frame that can't be read (a video between two clips): the painting shows whole */ }
+}
+// ── tapped things ──
+async function segModel(kind) {
+  if (SEG.m[kind]) return SEG.m[kind];
+  if (SEG.wait[kind]) return SEG.wait[kind];
+  return (SEG.wait[kind] = (async () => {
+    if (!SEG.V) { SEG.base = new URL('vendor/mediapipe/', location.href).href; SEG.V = await import(SEG.base + 'vision_bundle.mjs'); SEG.files = await SEG.V.FilesetResolver.forVisionTasks(SEG.base + 'wasm'); }
+    const mk = delegate => kind === 'touch'
+      ? SEG.V.InteractiveSegmenterLegacy.createFromOptions(SEG.files, { baseOptions: { modelAssetPath: SEG.base + SEG_FILE[kind], delegate }, outputCategoryMask: true, outputConfidenceMasks: false })
+      : SEG.V.ImageSegmenter.createFromOptions(SEG.files, { baseOptions: { modelAssetPath: SEG.base + SEG_FILE[kind], delegate }, runningMode: 'VIDEO', outputCategoryMask: true, outputConfidenceMasks: true });
+    let m; try { m = await mk('GPU'); } catch (e) { m = await mk('CPU'); }
+    SEG.m[kind] = m; SEG.wait[kind] = null; SEG.key = ''; return m;
+  })().catch(e => { SEG.wait[kind] = null; throw e; }));
+}
+const segStamp = () => (SEG.ts = Math.max(SEG.ts + 1, Math.round(performance.now())));
+// the picked kinds, found in this frame: one small mask per model (a video: about 15 times a second live, every frame in a render)
+function segTick(src) {
+  const want = { multi: [], lab: [] }; for (const c of AREA.classes) want[c[0] === 'm' ? 'multi' : 'lab'].push(+c.slice(1));
+  if (!want.multi.length) SEG.cv.multi = null; if (!want.lab.length) SEG.cv.lab = null;
+  if (!want.multi.length && !want.lab.length) return;
+  const still = !(typeof HTMLVideoElement !== 'undefined' && src instanceof HTMLVideoElement), key = (still ? 'still' + S.gen : 'v') + ':' + [...AREA.classes].sort().join(',');
+  if (still && SEG.key === key) return;
+  const now = performance.now(); if (!OFF.on && SEG.key === key && now - SEG.at < 66) return;
+  for (const kind of ['multi', 'lab']) if (want[kind].length && !SEG.m[kind]) { segModel(kind).then(() => areaNote('Ready: the picked things are followed in every frame.'), e => areaNote('Picking things needs a model that could not load here: ' + e.message)); return; }
+  SEG.at = now; const ts = segStamp();
+  for (const kind of ['multi', 'lab']) {
+    if (!want[kind].length) continue;
+    SEG.m[kind].segmentForVideo(src, ts, res => {
+      const ms = res.confidenceMasks; if (!ms || !ms.length) return;
+      const w = ms[0].width, h = ms[0].height, n = w * h, sum = new Float32Array(n);
+      for (const c of want[kind]) { if (!ms[c]) continue; const f = ms[c].getAsFloat32Array(); for (let i = 0; i < n; i++) sum[i] += f[i]; }
+      const cv = SEG.cv[kind] = vzCanvas(SEG.cv[kind], w, h), x = cv.getContext('2d'), im = x.createImageData(w, h), d = im.data;
+      for (let i = 0; i < n; i++) { const t = Math.max(0, Math.min(1, (sum[i] - 0.3) / 0.4)); d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = 255; d[i * 4 + 3] = t * t * (3 - 2 * t) * 255; }
+      x.putImageData(im, 0, 0);
+    });
+  }
+  SEG.key = key; SEG.ver++;
+}
+// which kind of thing is at a point of the frame (0..1 across and down): its number in that model's list
+function segClassAt(model, src, sx, sy) {
+  let c = 0;
+  model.segmentForVideo(src, segStamp(), res => { const m = res.categoryMask; if (!m) return; const a = m.getAsUint8Array(), px = Math.min(m.width - 1, Math.max(0, Math.round(sx * m.width))), py = Math.min(m.height - 1, Math.max(0, Math.round(sy * m.height))); c = a[py * m.width + px]; });
+  return c;
+}
+function areaChips() {
+  const row = $('areapick'), C = AREA.classes;
+  for (const b of [...row.querySelectorAll('[data-acls]')]) {
+    const k = b.dataset.acls;
+    if (b.dataset.extra && !C.has(k)) { b.remove(); continue; }
+    b.classList.toggle('on', k === 'person' ? [1, 2, 3, 4, 5].every(i => C.has('m' + i)) : C.has(k));
+  }
+  for (const k of C) if (k[0] === 'd' && !row.querySelector(`[data-acls="${k}"]`)) { const b = document.createElement('button'); b.type = 'button'; b.className = 'key sm on'; b.dataset.acls = k; b.dataset.extra = '1'; b.textContent = SEG_LAB[+k.slice(1)] || k; b.title = 'Picked by tapping it · click to drop it'; row.appendChild(b); }
+}
+function areaClass(k) {
+  areaSnap(); const C = AREA.classes;
+  if (k === 'person') { const all = [1, 2, 3, 4, 5].every(i => C.has('m' + i)); for (const i of [1, 2, 3, 4, 5]) all ? C.delete('m' + i) : C.add('m' + i); }
+  else C.has(k) ? C.delete(k) : C.add(k);
+  SEG.key = ''; areaChips(); areaTouch(!C.size && !AREA.items.length);
+  if (C.size && !SEG.m.multi && !SEG.m.lab) areaNote('Getting the model that finds people and things (once, about 16 MB)…');
+}
+async function areaTap(u, v) {
+  const src = areaSrc(); if (!src) return;
+  const iw = srcW(src), ih = srcH(src), b = AREA.b, k = Math.max(b.w / iw, b.h / ih), sx = ((iw - b.w / k) / 2 + u * b.w / k) / iw, sy = ((ih - b.h / k) / 2 + v * b.h / k) / ih;
+  if (sx < 0 || sx > 1 || sy < 0 || sy > 1) return;
+  try {
+    if (!SEG.m.multi) areaNote('Getting the model that finds people and things (once, about 16 MB)…');
+    let c = segClassAt(await segModel('multi'), src, sx, sy);
+    if (c > 0) { if (!AREA.classes.has('m' + c)) areaClass('m' + c); else areaChips(); areaNote(`Picked: ${SEG_MULTI[c]} — found again in every frame, so it follows the video. Tap more, or use the pick keys.`); return; }
+    c = segClassAt(await segModel('lab'), src, sx, sy);
+    if (c > 0 && c !== 15) { if (!AREA.classes.has('d' + c)) areaClass('d' + c); else areaChips(); areaNote(`Picked: every ${SEG_LAB[c]} — found again in every frame, so it follows the video.`); return; }
+    const touch = await segModel('touch'); let cv = null;
+    touch.segment(src, { keypoint: { x: sx, y: sy } }, res => {
+      const m = res.categoryMask; if (!m) return; const a = m.getAsUint8Array(), w = m.width, h = m.height, hit = a[Math.min(h - 1, Math.round(sy * h)) * w + Math.min(w - 1, Math.round(sx * w))];
+      cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d'), im = x.createImageData(w, h), d = im.data; let n = 0;
+      for (let i = 0; i < a.length; i++) if (a[i] === hit) { d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = d[i * 4 + 3] = 255; n++; }
+      if (n < 12 || n > a.length * 0.97) cv = null; else x.putImageData(im, 0, 0);
+    });
+    if (!cv) { areaNote('Nothing clear to pick there: try the brush or the lasso for it (backdrop picks everything behind the people).'); return; }
+    areaSnap(); AREA.items.push({ t: 'tap', cv }); areaTouch();
+    areaNote('Picked the shape of that spot. It stays where it is (it is not followed), so it suits a still camera; people, cars and animals are followed.');
+  } catch (e) { areaNote('Tapping things needs a model that could not load here: ' + (e && e.message || e)); }
+}
+// ── the marks drawn over the stage while you work (never in a recording): the stroke being made, the shapes' frames ──
+// the marks (a shape's dashed outline, its handle) show only while the pointer is at work on the picture and for a moment
+// after: left alone, the area has no outline at all — only the style inside it shows where it is
+function areaMark() { AREA.seen = performance.now(); clearTimeout(AREA.hideT); AREA.hideT = setTimeout(areaUI, 1500); }
+function areaUI() {
+  const c = $('areaui'); if (!c || c.hidden) return;
+  const marks = performance.now() - (AREA.seen || 0) < 1450;
+  const r = c.getBoundingClientRect(), dp = Math.min(2, devicePixelRatio || 1), W = Math.max(2, Math.round(r.width * dp)), H = Math.max(2, Math.round(r.height * dp));
+  if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+  const x = c.getContext('2d'); x.clearRect(0, 0, W, H); const b = AREA.b; if (!b || !SW) return;
+  const k = W / SW, bw = b.w * k, bh = b.h * k, tool = $('areatool').value;
+  x.save(); x.translate(b.x * k, b.y * k); x.lineJoin = x.lineCap = 'round';
+  if (tool === 'move' && marks) AREA.items.forEach((it, i) => {
+    if (!it.x && it.x !== 0 || it.t === 'brush' || it.t === 'lasso' || it.t === 'tap') return;
+    const P = areaPts(it, bw, bh, false); x.beginPath(); P.forEach((p, j) => j ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath();
+    x.setLineDash([]); x.lineWidth = 3 * dp; x.strokeStyle = 'rgba(0,0,0,.55)'; x.stroke(); x.setLineDash([6 * dp, 5 * dp]); x.lineWidth = 1.5 * dp; x.strokeStyle = i === AREA.sel ? COL.accent : '#fff'; x.stroke(); x.setLineDash([]);
+    if (i === AREA.sel) { const hx = (it.x + it.w / 2) * bw, hy = it.y * bh + it.h / 2 * bw, s = 7 * dp; x.fillStyle = COL.accent; x.strokeStyle = '#000'; x.lineWidth = dp; x.fillRect(hx - s, hy - s, s * 2, s * 2); x.strokeRect(hx - s, hy - s, s * 2, s * 2); }
+  });
+  const cur = AREA.cur;
+  if (cur && cur.pts) {
+    x.beginPath(); cur.pts.forEach((p, j) => j ? x.lineTo(p[0] * bw, p[1] * bh) : x.moveTo(p[0] * bw, p[1] * bh));
+    if (cur.t === 'lasso') { x.closePath(); x.lineWidth = 1.5 * dp; x.strokeStyle = 'rgba(255,255,255,.7)'; x.stroke(); }
+  }
+  if ((tool === 'brush' || tool === 'erase') && AREA.hover) { const rad = Math.max(2, +$('areasize').value / 200 * bw / 2); x.beginPath(); x.arc(AREA.hover[0] * bw, AREA.hover[1] * bh, rad, 0, 7); x.lineWidth = 3 * dp; x.strokeStyle = 'rgba(0,0,0,.5)'; x.stroke(); x.lineWidth = 1.5 * dp; x.strokeStyle = '#fff'; x.stroke(); }
+  x.restore();
+}
+function areaInit() {
+  const c = $('areaui'), tool = () => $('areatool').value;
+  const show = () => { c.hidden = $('areaon').value !== 'on'; c.style.cursor = AREA.keyPick ? 'copy' : tool() === 'move' ? 'move' : tool() === 'tap' ? 'pointer' : 'crosshair'; areaUI(); };
+  const pt = e => { const r = c.getBoundingClientRect(), b = AREA.b; if (!b || !r.width) return null; return [((e.clientX - r.left) / r.width * SW - b.x) / b.w, ((e.clientY - r.top) / r.height * SH - b.y) / b.h]; };
+  const isShape = it => it && it.t !== 'brush' && it.t !== 'lasso' && it.t !== 'tap';
+  let drag = null;
+  c.addEventListener('pointerdown', e => {
+    const p = pt(e); if (!p) return; areaMark(); e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (er) { /* gone already */ }
+    const t = tool(), b = AREA.b;
+    if (AREA.keyPick) { AREA.keyPick = false; $('areakey').classList.remove('on'); show(); areaKeyPick(p[0], p[1]); return; }
+    if (t === 'tap') { areaTap(p[0], p[1]); return; }
+    if (t === 'move') {
+      const ar = b.w / b.h, cssk = c.getBoundingClientRect().width / SW * b.w;      // (panel widths → CSS px)
+      const sel = AREA.items[AREA.sel];
+      if (isShape(sel) && Math.hypot((p[0] - sel.x - sel.w / 2) * cssk, ((p[1] - sel.y) / ar - sel.h / 2) * cssk) < 16) { areaSnap(); drag = { kind: 'size', it: sel }; return; }
+      let hit = -1; AREA.items.forEach((it, i) => { if (isShape(it) && Math.abs(p[0] - it.x) <= it.w / 2 && Math.abs(p[1] - it.y) / ar <= it.h / 2) hit = i; });
+      AREA.sel = hit; if (hit >= 0) { areaSnap(); const it = AREA.items[hit]; drag = { kind: 'move', it, dx: p[0] - it.x, dy: p[1] - it.y }; }
+      areaUI(); return;
+    }
+    areaSnap();
+    AREA.cur = t === 'lasso' ? { t: 'lasso', pts: [p] } : { t: 'brush', erase: t === 'erase', w: +$('areasize').value / 200, pts: [p] };
+    AREA.items.push(AREA.cur); drag = { kind: 'draw' }; areaTouch();
+  });
+  c.addEventListener('pointermove', e => {
+    const p = pt(e); if (!p) return; AREA.hover = p; areaMark();
+    if (!drag) { areaUI(); return; }
+    if (drag.kind === 'draw') { const q = AREA.cur.pts[AREA.cur.pts.length - 1]; if (Math.hypot(p[0] - q[0], p[1] - q[1]) > 0.004) { AREA.cur.pts.push(p); AREA.ver++; } }
+    else if (drag.kind === 'move') { drag.it.x = Math.max(-0.2, Math.min(1.2, p[0] - drag.dx)); drag.it.y = Math.max(-0.2, Math.min(1.2, p[1] - drag.dy)); AREA.ver++; }
+    else { const ar = AREA.b.w / AREA.b.h; drag.it.w = Math.max(0.05, Math.abs(p[0] - drag.it.x) * 2); drag.it.h = Math.max(0.05, Math.abs(p[1] - drag.it.y) / ar * 2); AREA.ver++; }
+    areaUI();
+  });
+  const up = () => { if (drag && drag.kind === 'draw' && AREA.cur && AREA.cur.t === 'lasso' && AREA.cur.pts.length < 3) AREA.items.pop(); drag = null; AREA.cur = null; AREA.ver++; areaMark(); areaUI(); };
+  c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+  c.addEventListener('pointerleave', () => { AREA.hover = null; areaUI(); });
+  c.addEventListener('wheel', e => { const it = AREA.items[AREA.sel]; if (tool() !== 'move' || !isShape(it)) return; areaMark(); e.preventDefault(); const f = Math.exp(-e.deltaY * 0.0015); it.w = Math.max(0.05, Math.min(3, it.w * f)); it.h = Math.max(0.05, Math.min(3, it.h * f)); AREA.ver++; areaUI(); }, { passive: false });
+  c.addEventListener('dblclick', () => { if (tool() === 'move' && AREA.sel >= 0) { areaSnap(); AREA.items.splice(AREA.sel, 1); AREA.sel = -1; areaTouch(true); } });
+  for (const bt of document.querySelectorAll('[data-ashape]')) bt.onclick = () => {
+    areaMark(); areaSnap(); const t = bt.dataset.ashape, ar = AREA.b ? AREA.b.w / AREA.b.h : 0.8, w = t === 'rect' ? 0.42 : 0.46;
+    AREA.items.push({ t, x: 0.5, y: 0.45, w, h: t === 'rect' ? Math.min(0.9 / ar, w * 1.5) : w, seed: 1 + Math.random() * 50 }); AREA.sel = AREA.items.length - 1;
+    $('areatool').value = 'move'; $('areatool').dispatchEvent(new Event('change')); areaTouch();
+    areaNote('Drag the shape where you want it; its corner handle (or the wheel) sizes it; double-click removes it.');
+  };
+  $('areapick').addEventListener('click', e => { const bt = e.target.closest('[data-acls]'); if (bt) areaClass(bt.dataset.acls); });
+  $('areaundo').onclick = () => { const h = AREA.hist.pop(); if (!h) return; AREA.items = h.items; AREA.classes = new Set(h.classes); AREA.sel = -1; SEG.key = ''; areaChips(); areaTouch(true); };
+  $('areakey').onclick = () => { AREA.keyPick = !AREA.keyPick; $('areakey').classList.toggle('on', AREA.keyPick); if (AREA.keyPick && $('areaon').value !== 'on') { $('areaon').value = 'on'; $('areaon').dispatchEvent(new Event('change')); } show(); if (AREA.keyPick) areaNote('Now tap the colour in the picture that should not be painted (a green screen, a white page…).'); };
+  for (const id of ['areatol', 'areaspill']) $(id).addEventListener('input', () => { KEYM.stamp = ''; AREA.ver++; });
+  $('areaclear').onclick = () => { if (!AREA.items.length && !AREA.classes.size && !AREA.keys.length) return; areaSnap(); AREA.keys = []; KEYM.stamp = ''; areaKeyChips(); AREA.items = []; AREA.classes = new Set(); AREA.sel = -1; SEG.key = ''; areaChips(); areaTouch(true); areaNote('Cleared: the style is everywhere again until you mark an area.'); };
+  $('areaon').addEventListener('change', () => { show(); if ($('areaon').value === 'on' && !$('under').checked) { $('under').checked = true; $('under').dispatchEvent(new Event('change')); }       // (no paper inside the area: the picture lies under the strokes)
+    if ($('areaon').value === 'on' && !AREA.items.length && !AREA.classes.size) areaNote('Now mark an area on the picture: brush it on, lasso it, drop a shape, or tap a thing.'); });
+  $('areatool').addEventListener('change', () => { if ($('areaon').value !== 'on') { $('areaon').value = 'on'; $('areaon').dispatchEvent(new Event('change')); } show(); areaNote({ brush: 'Brush: paint over the part that gets the style.', lasso: 'Lasso: draw round a part; the inside gets the style.', erase: 'Erase: rub out parts of the area.', move: 'Move: drag a shape; its corner handle (or the wheel) sizes it; double-click removes it.', tap: 'Tap a thing in the picture: a person\'s hair, face, skin or clothes, a car, an animal… It is followed through the video.' }[tool()]); });
+  for (const id of ['areaedge', 'areainv', 'areasize']) $(id).addEventListener('input', () => { AREA.ver++; areaUI(); });
+  $('areaedge').addEventListener('change', () => { AREA.ver++; });
+  new ResizeObserver(() => areaUI()).observe($('stagewrap'));
+  show();
+}
+areaInit();
 // ═════════════════════════════════════════════════════════════
 //  Score: the sound drawn as a moving score (music → score). A dark spine down the middle swells with the sound,
 //  the swells running out from its centre; on every hit lines shoot out of it with nodes along them, rings pulse on
@@ -14650,7 +14967,7 @@ $('file').onchange = e => { openFiles([...e.target.files]); e.target.value = '';
   // ── the sheet: one tab per section; each holds the studio's own panels, moved in from the columns and the deck while
   // this is a phone (and put back where they were when it isn't), so every control is here, not a cut-down copy ──
   const panelOf = name => [...document.querySelectorAll('.panel')].find(el => { const b = el.querySelector(':scope > .ttl > b'); return b && b.textContent.trim() === name; });
-  const SECS = [['looks', []], ['style', ['style']], ['brush', ['brush']], ['source', ['source', '#slots', '#vtl']], ['motion', ['motion', 'speed']],
+  const SECS = [['looks', []], ['style', ['style', '#areapanel']], ['brush', ['brush']], ['source', ['source', '#slots', '#vtl']], ['motion', ['motion', 'speed']],
     ['path', ['path']], ['frame', ['frame', 'camera']], ['music', ['music']], ['rec', ['rec', '#stoppanel']], ['out', ['out', '#presets']]];
   const sheet = $('sheet'), body = $('sheetBody'), tabs = sheet.querySelector('.sheet-tabs'), homes = new Map(); let sec = 'looks';
   const els = s => s.map(n => n[0] === '#' ? $(n.slice(1)) : panelOf(n)).filter(Boolean);
@@ -15174,7 +15491,7 @@ async function open3D(file) {
   $('hint').textContent = 'Opening the 3D viewer…'; loading('3d');
   try {
     if (location.protocol === 'file:') throw new Error('the 3D input needs the page opened from a web address (a host, or a local server), not from the disk');
-    const V = await import('./viewer3d.js?v=4.53.0');
+    const V = await import('./viewer3d.js?v=4.54.0');
     stopLive();
     LIVE.view3d = await V.open(file, stage);
   } catch (e) { loading(false); $('hint').textContent = `Couldn't open that 3D file (${e.message}).`; return; }
