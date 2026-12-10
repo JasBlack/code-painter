@@ -236,6 +236,8 @@
   #stagewrap { position: relative; flex: none; }
   #areaui { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; z-index: 3; }
   #areaui[hidden] { display: none; }
+  #metause { position: absolute; left: 12px; top: 12px; z-index: 6; width: auto; height: auto; padding: 8px 12px; font-size: 11px; white-space: nowrap; }
+  #metause[hidden] { display: none; }
   #areakeys { display: flex; gap: 6px; align-items: center; } #areakeys .keysw { width: 20px; height: 20px; border-radius: 6px; border: 1px solid rgba(255,255,255,.35); padding: 0; cursor: pointer; }
   #areatolrow[hidden], #areaspillrow[hidden] { display: none; }
   #areapick { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
@@ -1672,7 +1674,7 @@ window.MP4REC = (() => {
 <script>
 'use strict';
 // ─────────────────────────────────────────────────────────────
-//  Paint by JAS.BLACK — studio. Version 4.55.0 (see CHANGELOG.md in the release zip).
+//  Paint by JAS.BLACK — studio. Version 4.55.1 (see CHANGELOG.md in the release zip).
 //  Auto-paint: any image -> painter-worker.js rebuilds it shape by shape;
 //              every shape is a line of code (E/B/T/R/S calls on a tiny runtime).
 //  Replay:     a hand-coded piece (recreate/pieces/sNN.js) re-run op by op in
@@ -1690,7 +1692,7 @@ const stage = $('stage'), STAGE_X = stage.getContext('2d');
 let X = STAGE_X;      // (pointed at the send canvas while the painting is drawn there: see SEND)
 const MONO = '"Cascadia Mono", Consolas, "SF Mono", Menlo, monospace';
 // the stage colours (neon mono: green + purple on near-black; the toolbar uses the same colours via CSS)
-const APP_VERSION = '4.55.0', FOOTER = `Paint by Jas Black`;
+const APP_VERSION = '4.55.1', FOOTER = `Paint by Jas Black`;
 { const v = document.getElementById('appver'); if (v) v.textContent = 'v' + APP_VERSION; } // shown while the title is hovered
 const THEMES = {
   neon: { bg: '#0b0b0c', panel: '#141517', panel2: '#0f1011', line: '#26272a', fg: '#ececf0', dim: '#6f6f7a', accent: '#39ff88', accent2: '#8b6cff',
@@ -3626,9 +3628,17 @@ async function readMeta(f) {
   } catch (e) { /* not ours */ }
   return null;
 }
+function metaOffer(m, file) {
+  let b = $('metause'); clearTimeout(metaOffer.t);
+  if (!m) { if (b) b.hidden = true; return; }
+  if (!b) { $('stagewrap').insertAdjacentHTML('beforeend', '<button type="button" id="metause" class="key" hidden title="This file was made in Paint: load the settings it was made with (styles, motion, grade…). What is on now is replaced"></button>'); b = $('metause'); }
+  b.textContent = '↺ use the settings it was made with'; b.hidden = false;
+  b.onclick = () => { b.hidden = true; applyMeta(m, file); };
+  metaOffer.t = setTimeout(() => { b.hidden = true; }, 20000);
+}
 function applyMeta(m, file) {
   presetApply(m.settings);
-  $('hint').textContent = `Loaded the settings ${file} was made with${m.version ? ` (version ${m.version})` : ''}${m.picture ? `, from the picture “${m.picture}”` : ''}${m.song ? ` and the song “${m.song}”` : ''}. Open a picture (and a song) to paint with them — or drop it again holding Alt (Option) to paint the file itself.`;
+  $('hint').textContent = `Loaded the settings ${file} was made with${m.version ? ` (version ${m.version})` : ''}${m.picture ? `, from the picture “${m.picture}”` : ''}${m.song ? ` and the song “${m.song}”` : ''}. Open a picture (and a song) to paint with them.`;
 }
 const safeName = () => S.name.replace(/[^\w-]+/g, '_');
 
@@ -15494,7 +15504,7 @@ async function open3D(file) {
   $('hint').textContent = 'Opening the 3D viewer…'; loading('3d');
   try {
     if (location.protocol === 'file:') throw new Error('the 3D input needs the page opened from a web address (a host, or a local server), not from the disk');
-    const V = await import('./viewer3d.js?v=4.55.0');
+    const V = await import('./viewer3d.js?v=4.55.1');
     stopLive();
     LIVE.view3d = await V.open(file, stage);
   } catch (e) { loading(false); $('hint').textContent = `Couldn't open that 3D file (${e.message}).`; return; }
@@ -15513,9 +15523,10 @@ function stopLive(all) {
 }
 async function openFiles(files, asInput) {
   menusClear();
-  // a file made here (PNG, MP4, SVG, code page) carries its settings: dropping it brings them back instead of painting it
-  // (hold Alt / Option while dropping to paint it instead)
-  if (!asInput && files.length === 1 && /\.(png|mp4|m4v|svg|html?)$/i.test(files[0].name)) { const m = await readMeta(files[0]); if (m) return applyMeta(m, files[0].name); }
+  // a file made here (PNG, MP4, SVG, code page) carries its settings. It is painted like any other file, and a button
+  // over the picture offers its settings for a while (an SVG or a code page is no source: those just bring the settings back)
+  metaOffer(null);
+  if (files.length === 1 && /\.(png|mp4|m4v|svg|html?)$/i.test(files[0].name)) { const m = await readMeta(files[0]); if (m) { if (/\.(svg|html?)$/i.test(files[0].name)) return applyMeta(m, files[0].name); setTimeout(() => metaOffer(m, files[0].name), 900); } }
   const model = files.find(f => MODEL_EXT.test(f.name)); if (model) return open3D(model);
   stopLive();
   const vid = files.find(isVideo), au = files.find(isAudio);
