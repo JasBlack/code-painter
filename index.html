@@ -1674,7 +1674,7 @@ window.MP4REC = (() => {
 <script>
 'use strict';
 // ─────────────────────────────────────────────────────────────
-//  Paint by JAS.BLACK — studio. Version 4.55.1 (see CHANGELOG.md in the release zip).
+//  Paint by JAS.BLACK — studio. Version 4.55.2 (see CHANGELOG.md in the release zip).
 //  Auto-paint: any image -> painter-worker.js rebuilds it shape by shape;
 //              every shape is a line of code (E/B/T/R/S calls on a tiny runtime).
 //  Replay:     a hand-coded piece (recreate/pieces/sNN.js) re-run op by op in
@@ -1692,7 +1692,7 @@ const stage = $('stage'), STAGE_X = stage.getContext('2d');
 let X = STAGE_X;      // (pointed at the send canvas while the painting is drawn there: see SEND)
 const MONO = '"Cascadia Mono", Consolas, "SF Mono", Menlo, monospace';
 // the stage colours (neon mono: green + purple on near-black; the toolbar uses the same colours via CSS)
-const APP_VERSION = '4.55.1', FOOTER = `Paint by Jas Black`;
+const APP_VERSION = '4.55.2', FOOTER = `Paint by Jas Black`;
 { const v = document.getElementById('appver'); if (v) v.textContent = 'v' + APP_VERSION; } // shown while the title is hovered
 const THEMES = {
   neon: { bg: '#0b0b0c', panel: '#141517', panel2: '#0f1011', line: '#26272a', fg: '#ececf0', dim: '#6f6f7a', accent: '#39ff88', accent2: '#8b6cff',
@@ -10112,7 +10112,7 @@ function areaKeyPick(u, v) {
   } catch (e) { areaNote('That picture cannot be read for its colours here.'); }
 }
 function areaMask(W, H, src) {
-  const edge = $('areaedge').value, keyed = AREA.keys.length > 0 && KEYM.cv && src, key = [W, H, AREA.ver, SEG.ver, edge, keyed ? KEYM.ver : 0].join(':');
+  const edge = $('areaedge').value, keyed = AREA.keys.length > 0 && KEYM.cv && src, inv = $('areainv').checked, key = [W, H, AREA.ver, SEG.ver, edge, keyed ? KEYM.ver : 0, inv].join(':');
   if (AREA.key === key && AREA.cv) return AREA.cv;
   AREA.cv = vzCanvas(AREA.cv, W, H); const x = AREA.cv.getContext('2d');
   x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, W, H); x.fillStyle = x.strokeStyle = '#fff'; x.lineCap = x.lineJoin = 'round'; x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
@@ -10129,6 +10129,9 @@ function areaMask(W, H, src) {
     else if (it.t === 'tap') { if (src) areaSrcMask(x, it.cv, W, H, src); }
     else { const P = areaPts(it, W, H, edge === 'rough'); x.beginPath(); P.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath(); x.fill(); }
   }
+  // invert: the marks turned inside out here, so a skipped colour stays unpainted whichever way round (with nothing marked,
+  // invert has nothing to turn: everything but the skipped colours is painted)
+  if (inv && (AREA.items.length || AREA.classes.size)) { x.globalCompositeOperation = 'xor'; x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); }
   if (keyed) { x.globalCompositeOperation = 'destination-out'; areaSrcMask(x, KEYM.cv, W, H, src); }
   x.globalCompositeOperation = 'source-over';
   if (edge === 'rough') {     // a dry-brush edge: the mask a little soft, then cut by a streaky grain, so the edge frays — but only slightly
@@ -10160,7 +10163,7 @@ function areaCompose(b) {
     const mask = areaMask(W, H, src);
     AREA.ov = vzCanvas(AREA.ov, W, H); const o = AREA.ov.getContext('2d');
     o.globalCompositeOperation = 'copy'; o.fillStyle = '#000'; o.fillRect(0, 0, W, H); o.globalCompositeOperation = 'source-over'; drawCover(o, src, 0, 0, W, H);
-    o.globalCompositeOperation = $('areainv').checked ? 'destination-in' : 'destination-out'; o.drawImage(mask, 0, 0);
+    o.globalCompositeOperation = 'destination-out'; o.drawImage(mask, 0, 0);      // (invert is in the mask itself)
     o.globalCompositeOperation = 'source-over';
     X.drawImage(AREA.ov, b.x, b.y, b.w, b.h);
   } catch (e) { /* a frame that can't be read (a video between two clips): the painting shows whole */ }
@@ -15504,7 +15507,7 @@ async function open3D(file) {
   $('hint').textContent = 'Opening the 3D viewer…'; loading('3d');
   try {
     if (location.protocol === 'file:') throw new Error('the 3D input needs the page opened from a web address (a host, or a local server), not from the disk');
-    const V = await import('./viewer3d.js?v=4.55.1');
+    const V = await import('./viewer3d.js?v=4.55.2');
     stopLive();
     LIVE.view3d = await V.open(file, stage);
   } catch (e) { loading(false); $('hint').textContent = `Couldn't open that 3D file (${e.message}).`; return; }

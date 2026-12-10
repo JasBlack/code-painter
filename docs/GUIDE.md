@@ -69,7 +69,7 @@ The **area** panel (bottom of the left column in the console; on a phone, under 
 - **edge**: *clean* (sharp), *soft* (the style fades into the picture) or *rough* (the default: a slightly frayed, dry-brush edge).
 - **skip**: press **pick colour**, then tap a colour in the picture that should *not* be painted, such as a green screen or a white page. That part shows the source's own pixels in every frame, with no strokes over it, so it keys out cleanly afterwards. Up to four colours; click a swatch to paint that colour again. **match** sets how close a colour has to be; **spill** sets how far the paint may hang over onto the skipped colour (0 cuts exactly at its edge).
 - **pick**: person, hair, face, skin, clothes, backdrop. These are found again in every frame, so they follow a video. The first pick downloads a model (about 16 MB, once). Tapping other things (a car, a dog) with the **tap** tool adds them; a spot that is not a known thing is picked as a fixed shape that stays where it is.
-- **invert** paints everywhere except the marked areas. **undo** takes back the last mark, **clear** removes everything.
+- **invert** paints everywhere except the marked areas. Skipped colours stay unpainted either way. **undo** takes back the last mark, **clear** removes everything.
 
 The painter still paints the whole frame; the area decides what of it shows. Areas are part of renders and recordings, but are not kept between sessions or written into exported code.
 
