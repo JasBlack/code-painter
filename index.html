@@ -1672,7 +1672,7 @@ window.MP4REC = (() => {
 <script>
 'use strict';
 // ─────────────────────────────────────────────────────────────
-//  Paint by JAS.BLACK — studio. Version 4.54.0 (see CHANGELOG.md in the release zip).
+//  Paint by JAS.BLACK — studio. Version 4.55.0 (see CHANGELOG.md in the release zip).
 //  Auto-paint: any image -> painter-worker.js rebuilds it shape by shape;
 //              every shape is a line of code (E/B/T/R/S calls on a tiny runtime).
 //  Replay:     a hand-coded piece (recreate/pieces/sNN.js) re-run op by op in
@@ -1690,7 +1690,7 @@ const stage = $('stage'), STAGE_X = stage.getContext('2d');
 let X = STAGE_X;      // (pointed at the send canvas while the painting is drawn there: see SEND)
 const MONO = '"Cascadia Mono", Consolas, "SF Mono", Menlo, monospace';
 // the stage colours (neon mono: green + purple on near-black; the toolbar uses the same colours via CSS)
-const APP_VERSION = '4.54.0', FOOTER = `Paint by Jas Black`;
+const APP_VERSION = '4.55.0', FOOTER = `Paint by Jas Black`;
 { const v = document.getElementById('appver'); if (v) v.textContent = 'v' + APP_VERSION; } // shown while the title is hovered
 const THEMES = {
   neon: { bg: '#0b0b0c', panel: '#141517', panel2: '#0f1011', line: '#26272a', fg: '#ececf0', dim: '#6f6f7a', accent: '#39ff88', accent2: '#8b6cff',
@@ -11760,7 +11760,7 @@ function voicesAnchors() {
 //  spills (the red-orange ring film gets round bright things), a filmic roll-off instead of clipping, fine moving grain
 //  and a soft vignette. A thin crosshair with its 0 and faint dashed drops from the strongest points, if wanted.
 // ═════════════════════════════════════════════════════════════
-const SCOPE = { on: false, col: 'green', axes: true, fill: 35, det: 50, beam: true, glow: 40, gl: null, fail: false, nodes: null, nkey: '', path: null, pt: 0, bp: 0, lt: 0 };
+const SCOPE = { on: false, col: 'green', axes: true, mix: 0, fill: 35, det: 50, beam: true, glow: 40, gl: null, fail: false, nodes: null, nkey: '', path: null, pt: 0, bp: 0, lt: 0 };
 const SCOPE_COLS = { green: [0.32, 1, 0.5], amber: [1, 0.62, 0.22], cyan: [0.35, 0.85, 1], white: [0.95, 0.94, 0.9], magenta: [1, 0.35, 0.85], picture: [-1, 0, 0] };
 const SC_VS = 'attribute vec2 a; varying vec2 v; void main() { v = a * .5 + .5; gl_Position = vec4(a, 0., 1.); }';
 // the lines: the gradient, thinned to its ridge (only where it is stronger than across it), and the bright parts
@@ -11792,7 +11792,7 @@ const SC_K = `precision highp float; uniform sampler2D e, pb; varying vec2 v; vo
 const SC_B = `precision highp float; uniform sampler2D u; uniform vec2 D; varying vec2 v;
 void main() { vec4 c = texture2D(u, v) * .227; c += (texture2D(u, v + D * 1.385) + texture2D(u, v - D * 1.385)) * .316; c += (texture2D(u, v + D * 3.231) + texture2D(u, v - D * 3.231)) * .07; gl_FragColor = c; }`;
 // the film: core + the three blooms + halation, rolled off, grain, vignette
-const SC_C = `precision highp float; uniform sampler2D e, b1, b2, b3, src; uniform vec3 C; uniform float T, PIC; uniform vec2 R; varying vec2 v;
+const SC_C = `precision highp float; uniform sampler2D e, b1, b2, b3, src; uniform vec3 C; uniform float T, PIC, MIX; uniform vec2 R; varying vec2 v;
 float h1(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void main() {
   vec4 E = texture2D(e, v), B1 = texture2D(b1, v), B2 = texture2D(b2, v), B3 = texture2D(b3, v);
@@ -11801,6 +11801,9 @@ void main() {
   vec3 col = mix(tint, vec3(1.), .55) * core * 1.6 + tint * glow * 2.6;
   col += vec3(1., .3, .1) * (B2.r * .8 + B3.r * 1.6 + (B2.g + B3.g) * .8) * .45 * (1. - clamp(core, 0., 1.));      // halation
   col = 1. - exp(-col * 1.25); col = pow(col, vec3(.95, .97, 1.));                                                 // filmic roll-off
+  // the painting under the glass (paint > 0): in the phosphor's colour, or its own; the beam's light is added over it
+  float l = dot(sc, vec3(.299, .587, .114)); vec3 under = PIC > .5 ? sc : mix(vec3(l), C * l * 1.35 + vec3(l * l * .25), .88);
+  col = 1. - (1. - col) * (1. - under * MIX);
   vec2 c = v - .5; col *= 1. - .5 * smoothstep(.25, .85, length(c * vec2(R.x / R.y, 1.)) * 1.05);
   col += (h1(v * R + fract(T * 7.13) * 31.) - .5) * .035; col = max(col, vec3(.012, .012, .016));
   gl_FragColor = vec4(clamp(col, 0., 1.), 1.); }`;
@@ -11815,7 +11818,7 @@ function scopeGL() {
       SCOPE.BM = { p, aA: gl.getAttribLocation(p, 'aA'), aB: gl.getAttribLocation(p, 'aB'), aC: gl.getAttribLocation(p, 'aC'), R: gl.getUniformLocation(p, 'R'), S: gl.getUniformLocation(p, 'S'), I: gl.getUniformLocation(p, 'I'), REF: gl.getUniformLocation(p, 'REF') }; }
     // (the afterglow wants more than 8 bits: half floats where the card has them)
     const hf = gl.getExtension('OES_texture_half_float'); SCOPE.hf = hf && gl.getExtension('EXT_color_buffer_half_float') ? hf.HALF_FLOAT_OES : 0; gl.getExtension('OES_texture_half_float_linear');
-    SCOPE.quad = gl.createBuffer(); SCOPE.segs = gl.createBuffer(); SCOPE.C = prog(SC_C, ['e', 'b1', 'b2', 'b3', 'src', 'C', 'T', 'PIC', 'R']);
+    SCOPE.quad = gl.createBuffer(); SCOPE.segs = gl.createBuffer(); SCOPE.C = prog(SC_C, ['e', 'b1', 'b2', 'b3', 'src', 'C', 'T', 'PIC', 'MIX', 'R']);
     gl.bindBuffer(gl.ARRAY_BUFFER, SCOPE.quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     const tex = () => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const [p, q] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, p, q); return t; };
     SCOPE.tex = tex; SCOPE.tin = tex(); SCOPE.T = {}; SCOPE.cv = cv; SCOPE.gl = gl;
@@ -11992,7 +11995,7 @@ function scopeApply(x, dx, dy, dw, dh) {
   }
   const C = SCOPE.C, col = SCOPE_COLS[SCOPE.col] || SCOPE_COLS.green; run(C, null, dw, dh);
   bind(0, LN.t, C.e); bind(1, lv[0].t, C.b1); bind(2, lv[1].t, C.b2); bind(3, lv[2].t, C.b3); bind(4, SCOPE.tin, C.src);
-  gl.uniform3f(C.C, Math.max(0, col[0]), col[1], col[2]); gl.uniform1f(C.PIC, col[0] < 0 ? 1 : 0); gl.uniform1f(C.T, (clock() / 1000) % 100); gl.uniform2f(C.R, dw, dh);
+  gl.uniform3f(C.C, Math.max(0, col[0]), col[1], col[2]); gl.uniform1f(C.PIC, col[0] < 0 ? 1 : 0); gl.uniform1f(C.MIX, (SCOPE.mix ?? 0) / 100); gl.uniform1f(C.T, (clock() / 1000) % 100); gl.uniform2f(C.R, dw, dh);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.beginPath(); x.rect(dx, dy, dw, dh); x.clip(); x.globalCompositeOperation = 'copy'; x.drawImage(cv, dx, dy); x.globalCompositeOperation = 'source-over';
   if (SCOPE.axes) {
@@ -14805,13 +14808,13 @@ mixRender();
   $('gradebtn').onclick = () => { $('gradepop').hidden = !$('gradepop').hidden; $('wordspop').hidden = $('signalpop').hidden = true; };
 // the grade's looks (beside the colour sliders): vector scope
 { const h = document.querySelector('#gradepop .gp-h');
-  h.insertAdjacentHTML('afterend', `<div class="gp-row"><select id="glook" class="sel" aria-label="Grade look" title="A whole look: vector scope — black, the picture's edges as thin glowing phosphor lines with white-hot cores, its brightest parts as glowing blobs, a crosshair and dashed drops to the axes, like an old vector display"><option value="none">look: normal</option><option value="scope">look: vector scope</option><option value="hatch">look: cross-hatch</option><option value="halftone">look: CMYK halftone</option></select><select id="gscol" class="sel" aria-label="Scope colour" title="The phosphor's colour"><option value="green">green</option><option value="amber">amber</option><option value="cyan">cyan</option><option value="white">white</option><option value="magenta">magenta</option><option value="picture">picture</option></select></div><div class="gp-row" id="gscoperow"><label class="key" title="The crosshair, its 0 and the dashed drops to the axes"><input id="gsaxes" type="checkbox" checked><span class="led"></span>axes</label><label class="key" title="Beam: a real scope's beam traces the picture's lines over and over (after osci-render and woscope): the lines it lingers on burn bright, the jumps between them are faint, and the phosphor's afterglow fades behind it. Off: the edges simply glow, all at once."><input id="gsbeam" type="checkbox" checked><span class="led"></span>beam</label></div><label id="gsdetrow" title="How many of the picture's edges become lines: low, only the strongest (double-click: 50)"><span>detail</span><input id="gsdet" type="range" min="0" max="100" value="50" aria-label="detail"><output>50</output></label><label id="gsfillrow" title="How much the brightest parts glow as blobs (double-click: 35)"><span>blobs</span><input id="gsfill" type="range" min="0" max="100" value="35" aria-label="blobs"><output>35</output></label><label id="gsglowrow" title="Afterglow: how long the phosphor holds the beam's light. Short: a flickering trace; long: a steady picture, with trails on a video (double-click: 40)"><span>afterglow</span><input id="gsglow" type="range" min="0" max="100" value="40" aria-label="afterglow"><output>40</output></label>`);
+  h.insertAdjacentHTML('afterend', `<div class="gp-row"><select id="glook" class="sel" aria-label="Grade look" title="A whole look: vector scope — black, the picture's edges as thin glowing phosphor lines with white-hot cores, its brightest parts as glowing blobs, a crosshair and dashed drops to the axes, like an old vector display"><option value="none">look: normal</option><option value="scope">look: vector scope</option><option value="hatch">look: cross-hatch</option><option value="halftone">look: CMYK halftone</option></select><select id="gscol" class="sel" aria-label="Scope colour" title="The phosphor's colour"><option value="green">green</option><option value="amber">amber</option><option value="cyan">cyan</option><option value="white">white</option><option value="magenta">magenta</option><option value="picture">picture</option></select></div><div class="gp-row" id="gscoperow"><label class="key" title="The crosshair, its 0 and the dashed drops to the axes"><input id="gsaxes" type="checkbox" checked><span class="led"></span>axes</label><label class="key" title="Beam: a real scope's beam traces the picture's lines over and over (after osci-render and woscope): the lines it lingers on burn bright, the jumps between them are faint, and the phosphor's afterglow fades behind it. Off: the edges simply glow, all at once."><input id="gsbeam" type="checkbox" checked><span class="led"></span>beam</label></div><label id="gsdetrow" title="How many of the picture's edges become lines: low, only the strongest (double-click: 50)"><span>detail</span><input id="gsdet" type="range" min="0" max="100" value="50" aria-label="detail"><output>50</output></label><label id="gsmixrow" title="Paint: how much of the painting itself shows under the glowing lines. 0: a pure vector display, black but for the lines · higher: the painting shows through, in the phosphor's colour (or its own, with picture), the lines glowing over it (double-click: 0)"><span>paint</span><input id="gsmix" type="range" min="0" max="100" value="0" aria-label="paint"><output>0</output></label><label id="gsfillrow" title="How much the brightest parts glow as blobs (double-click: 35)"><span>blobs</span><input id="gsfill" type="range" min="0" max="100" value="35" aria-label="blobs"><output>35</output></label><label id="gsglowrow" title="Afterglow: how long the phosphor holds the beam's light. Short: a flickering trace; long: a steady picture, with trails on a video (double-click: 40)"><span>afterglow</span><input id="gsglow" type="range" min="0" max="100" value="40" aria-label="afterglow"><output>40</output></label>`);
   let sv = {}; try { sv = JSON.parse(store('cp-scope') || '{}') || {}; } catch (e) { /* none */ }
-  if (sv.look) $('glook').value = sv.look; if (sv.col) $('gscol').value = sv.col; if (sv.axes === false) $('gsaxes').checked = false; if (sv.fill != null) $('gsfill').value = sv.fill; if (sv.det != null) $('gsdet').value = sv.det; if (sv.beam === false) $('gsbeam').checked = false; if (sv.glow != null) $('gsglow').value = sv.glow;
-  const sync = keep => { SCOPE.on = $('glook').value === 'scope'; LOOK.mode = ['hatch', 'halftone'].includes($('glook').value) ? $('glook').value : null; SCOPE.col = $('gscol').value; SCOPE.axes = $('gsaxes').checked; SCOPE.fill = +$('gsfill').value; $('gsfill').nextElementSibling.textContent = $('gsfill').value; SCOPE.det = +$('gsdet').value; $('gsdet').nextElementSibling.textContent = $('gsdet').value; SCOPE.beam = $('gsbeam').checked; SCOPE.glow = +$('gsglow').value; $('gsglow').nextElementSibling.textContent = $('gsglow').value; SCOPE.path = null;
-    $('gscol').disabled = $('gsaxes').disabled = $('gsfill').disabled = $('gsdet').disabled = $('gsbeam').disabled = $('gsglow').disabled = !SCOPE.on; $('gradebtn').classList.toggle('on', GRADE.on || SCOPE.on || !!LOOK.mode);
-    if (keep) store('cp-scope', JSON.stringify({ look: $('glook').value, col: SCOPE.col, axes: SCOPE.axes, fill: SCOPE.fill, det: SCOPE.det, beam: SCOPE.beam, glow: SCOPE.glow })); };
-  $('glook').onchange = $('gscol').onchange = $('gsaxes').onchange = $('gsbeam').onchange = () => sync(true); $('gsglow').addEventListener('input', () => sync(true)); $('gsfill').addEventListener('input', () => sync(true)); $('gsdet').addEventListener('input', () => sync(true));
+  if (sv.look) $('glook').value = sv.look; if (sv.col) $('gscol').value = sv.col; if (sv.axes === false) $('gsaxes').checked = false; if (sv.fill != null) $('gsfill').value = sv.fill; if (sv.mix != null) $('gsmix').value = sv.mix; if (sv.det != null) $('gsdet').value = sv.det; if (sv.beam === false) $('gsbeam').checked = false; if (sv.glow != null) $('gsglow').value = sv.glow;
+  const sync = keep => { SCOPE.on = $('glook').value === 'scope'; LOOK.mode = ['hatch', 'halftone'].includes($('glook').value) ? $('glook').value : null; SCOPE.col = $('gscol').value; SCOPE.axes = $('gsaxes').checked; SCOPE.fill = +$('gsfill').value; $('gsfill').nextElementSibling.textContent = $('gsfill').value; SCOPE.mix = +$('gsmix').value; $('gsmix').nextElementSibling.textContent = $('gsmix').value; SCOPE.det = +$('gsdet').value; $('gsdet').nextElementSibling.textContent = $('gsdet').value; SCOPE.beam = $('gsbeam').checked; SCOPE.glow = +$('gsglow').value; $('gsglow').nextElementSibling.textContent = $('gsglow').value; SCOPE.path = null;
+    $('gscol').disabled = $('gsaxes').disabled = $('gsfill').disabled = $('gsmix').disabled = $('gsdet').disabled = $('gsbeam').disabled = $('gsglow').disabled = !SCOPE.on; $('gradebtn').classList.toggle('on', GRADE.on || SCOPE.on || !!LOOK.mode);
+    if (keep) store('cp-scope', JSON.stringify({ look: $('glook').value, col: SCOPE.col, axes: SCOPE.axes, fill: SCOPE.fill, mix: SCOPE.mix, det: SCOPE.det, beam: SCOPE.beam, glow: SCOPE.glow })); };
+  $('glook').onchange = $('gscol').onchange = $('gsaxes').onchange = $('gsbeam').onchange = () => sync(true); $('gsglow').addEventListener('input', () => sync(true)); $('gsfill').addEventListener('input', () => sync(true)); $('gsmix').addEventListener('input', () => sync(true)); $('gsdet').addEventListener('input', () => sync(true));
   sync(false); }
   // the text bar
   const wv = (id, k) => { const v = store('cp-' + id); if (v != null && [...$(id).options].some(o => o.value === v)) $(id).value = v; WORDS[k] = $(id).value; };
@@ -15491,7 +15494,7 @@ async function open3D(file) {
   $('hint').textContent = 'Opening the 3D viewer…'; loading('3d');
   try {
     if (location.protocol === 'file:') throw new Error('the 3D input needs the page opened from a web address (a host, or a local server), not from the disk');
-    const V = await import('./viewer3d.js?v=4.54.0');
+    const V = await import('./viewer3d.js?v=4.55.0');
     stopLive();
     LIVE.view3d = await V.open(file, stage);
   } catch (e) { loading(false); $('hint').textContent = `Couldn't open that 3D file (${e.message}).`; return; }
