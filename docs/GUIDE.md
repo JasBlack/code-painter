@@ -125,10 +125,9 @@ Load a song, pick one of the 10 **demo ♪** songs (house, boom bap, drum & bass
 
 ## Settings travel with what you make
 
-Every PNG, MP4 (⏺ render or ⏺ live), SVG and ⬇ code page you save carries the settings it was made with, like ComfyUI does with its workflows. **Drop one of those files back onto the page and its settings come back**: styles, motion, path, brush, music mode and amount, splash / branch / glow, recording size and the rest. The picture and the song are not stored: open them again to paint with those settings (a demo song is picked again by itself).
+Every PNG, MP4 (⏺ render or ⏺ live), SVG and ⬇ code page you save carries the settings it was made with, like ComfyUI does with its workflows. A dropped PNG or MP4 is painted like any other file; for 20 seconds a **↺ use the settings it was made with** button sits on the painting, and pressing it brings them back: styles, motion, path, brush, music mode and amount, splash / branch / glow, recording size and the rest. The picture and the song are not stored: open them again to paint with those settings (a demo song is picked again by itself).
 
-- **Drop it anywhere on the page**, or use **load** in the preset row (under the painting).
-- To paint a file that carries settings (instead of loading them), **hold Alt (Option on a Mac) while you drop it**.
+- **load** in the preset row (under the painting) loads a file's settings straight away, without painting it. A dropped SVG or code page also just brings its settings back.
 - Only files saved from version 4.25.0 on carry settings; an older file is simply opened as a picture or video.
 
 ## Score: the sound as a moving score
