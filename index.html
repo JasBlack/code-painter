@@ -605,9 +605,14 @@
   @media (max-width: 400px) { #phtop .phbar { gap: 5px; } #phtop .phbrand { font-size: 13px; letter-spacing: .2em; } }
   #phtop .phled { flex: none; }
 
+  /* a phone while the page is still arriving: only the name and a pulsing dot (see the script after <body>) */
+  html.phboot #app { visibility: hidden; position: fixed; inset: 0; min-width: 0; overflow: hidden; }      /* (fixed and clipped: the computer layout under the cover must not widen the page, or the phone zooms out) */
+  html.phboot body::before { content: "CODE PAINTER"; position: fixed; inset: 0; z-index: 99; display: grid; place-items: center; font: 800 15px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; letter-spacing: .28em; color: var(--text); animation: phboot 1.2s ease-in-out infinite alternate; }
+  @keyframes phboot { from { opacity: .35; } to { opacity: 1; } }
 </style>
 </head>
 <body data-ui="dark" data-layout="landscape">
+<script>/* a phone: keep the page covered until its phone layout is built (the script that builds it is at the end of this big file, so on a slow connection the computer layout showed first). The test is the phone layout's own. */(function(){try{var q=new URLSearchParams(location.search),c=matchMedia('(pointer: coarse)').matches,sw=Math.min(screen.width,screen.height),sh=Math.max(screen.width,screen.height);if(q.has('phone')||(!q.has('desktop')&&(matchMedia('(max-width: 760px), (max-height: 500px) and (pointer: coarse)').matches||(c&&sw<=600&&sh<=1000))))document.documentElement.classList.add('phboot');}catch(e){}})();</script>
 <svg id="gradesvg" width="0" height="0" style="position: absolute; width: 0; height: 0" aria-hidden="true"></svg>
 <div id="app">
 
@@ -1674,7 +1679,7 @@ window.MP4REC = (() => {
 <script>
 'use strict';
 // ─────────────────────────────────────────────────────────────
-//  Code Painter by JAS.BLACK — studio. Version 4.55.3 (see CHANGELOG.md in the release zip).
+//  Code Painter by JAS.BLACK — studio. Version 4.55.4 (see CHANGELOG.md in the release zip).
 //  Auto-paint: any image -> painter-worker.js rebuilds it shape by shape;
 //              every shape is a line of code (E/B/T/R/S calls on a tiny runtime).
 //  Replay:     a hand-coded piece (recreate/pieces/sNN.js) re-run op by op in
@@ -1692,7 +1697,7 @@ const stage = $('stage'), STAGE_X = stage.getContext('2d');
 let X = STAGE_X;      // (pointed at the send canvas while the painting is drawn there: see SEND)
 const MONO = '"Cascadia Mono", Consolas, "SF Mono", Menlo, monospace';
 // the stage colours (neon mono: green + purple on near-black; the toolbar uses the same colours via CSS)
-const APP_VERSION = '4.55.3', FOOTER = `Code Painter by Jas Black`;
+const APP_VERSION = '4.55.4', FOOTER = `Code Painter by Jas Black`;
 { const v = document.getElementById('appver'); if (v) v.textContent = 'v' + APP_VERSION; } // shown while the title is hovered
 const THEMES = {
   neon: { bg: '#0b0b0c', panel: '#141517', panel2: '#0f1011', line: '#26272a', fg: '#ececf0', dim: '#6f6f7a', accent: '#39ff88', accent2: '#8b6cff',
@@ -15507,7 +15512,7 @@ async function open3D(file) {
   $('hint').textContent = 'Opening the 3D viewer…'; loading('3d');
   try {
     if (location.protocol === 'file:') throw new Error('the 3D input needs the page opened from a web address (a host, or a local server), not from the disk');
-    const V = await import('./viewer3d.js?v=4.55.3');
+    const V = await import('./viewer3d.js?v=4.55.4');
     stopLive();
     LIVE.view3d = await V.open(file, stage);
   } catch (e) { loading(false); $('hint').textContent = `Couldn't open that 3D file (${e.message}).`; return; }
@@ -15914,5 +15919,6 @@ window.STUDIO = { S, AU, OFF, VEC, WC, OIL, boltFire, BOLT, LDANCE, tagFile, rea
   for (const id of ['phguide', 'guidebtn']) { const k = document.getElementById(id); if (k) k.addEventListener('click', open); }
 })();
 </script>
+<script>document.documentElement.classList.remove('phboot');</script>
 </body>
 </html>
