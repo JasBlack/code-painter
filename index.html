@@ -571,7 +571,7 @@
   .jb-go:disabled{opacity:.5;cursor:default}
   .jb-pop-note{font-size:9px;letter-spacing:.06em;color:var(--muted,#6f7074);text-transform:none}
   .jb-pop-note.ok{color:#39ff88}.jb-pop-note.err{color:#ff8a8a}
-  .jb-tag{position:fixed;left:16px;bottom:16px;z-index:1000;max-width:min(360px,calc(100vw - 32px));display:flex;gap:10px;align-items:flex-start;background:var(--panel,#18191b);border:1px solid var(--line,#26272a);border-left:3px solid #8b6cff;border-radius:10px;padding:12px 12px 12px 14px;box-shadow:0 14px 40px rgba(0,0,0,.45);font:12px/1.5 'Archivo',system-ui,sans-serif;color:var(--text,#e4e4e1);transition:opacity .3s,transform .3s}
+  .jb-tag{position:fixed;left:16px;bottom:16px;z-index:1000;max-width:min(360px,calc(100vw - 32px));display:flex;gap:10px;align-items:flex-start;background:var(--panel,#18191b);border:1px solid var(--line,#26272a);border-radius:10px;padding:12px 12px 12px 14px;box-shadow:0 14px 40px rgba(0,0,0,.45);font:12px/1.5 'Archivo',system-ui,sans-serif;color:var(--text,#e4e4e1);transition:opacity .3s,transform .3s}.jb-tag::before{content:'';flex:none;width:6px;height:6px;margin-top:6px;border-radius:50%;background:#8b6cff;box-shadow:0 0 6px #8b6cff}
   .jb-tag[hidden]{display:none}
   .jb-tag.out{opacity:0;transform:translateY(8px)}
   .jb-tag b{font-weight:800}
@@ -15878,7 +15878,6 @@ window.STUDIO = { S, AU, OFF, VEC, WC, OIL, boltFire, BOLT, LDANCE, tagFile, rea
      The full guide is docs/GUIDE.md; this is the short version, with a link to it at the end. -->
 <dialog id="cpguide" class="cpguide" aria-labelledby="cpgTitle">
   <button type="button" class="cpg-close" id="cpgClose" aria-label="Close guide">×</button>
-  <span class="cpg-eye">CODE PAINTER / GUIDE</span>
   <h1 id="cpgTitle">Every stroke is a line of code.<br>Watch it paint.</h1>
   <p><strong>Start:</strong> press <strong>try a demo</strong>, or <strong>open picture / video</strong> (or drop a file anywhere), or turn on the <strong>camera</strong>. Pick a <strong>look</strong> and a <strong>path</strong> (<em>free</em>, <em>one line</em>, <em>spiral out</em>, <em>top → bottom</em>), then record or save. Right-click any setting to put it back.</p>
   <h3>Sources</h3>
@@ -15896,7 +15895,6 @@ window.STUDIO = { S, AU, OFF, VEC, WC, OIL, boltFire, BOLT, LDANCE, tagFile, rea
 <style>
   .cpguide{max-width:610px;width:90vw;max-height:85vh;max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;border:1px solid var(--keyline);border-radius:12px;background:var(--panel);color:var(--text);padding:32px;box-shadow:0 12px 50px rgba(0,0,0,.45);font:11px/1.8 'IBM Plex Mono',ui-monospace,monospace;text-align:left}
   .cpguide::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
-  .cpguide .cpg-eye{display:block;font-size:9px;letter-spacing:.12em;color:var(--dim)}
   .cpguide h1{font:800 26px/1.2 Archivo,system-ui,sans-serif;letter-spacing:-.03em;margin:10px 0 18px}
   .cpguide h3{color:var(--accent2);font-size:11px;font-weight:600;margin:18px 0 4px}
   .cpguide p{margin:0 0 10px;color:var(--dim)}
