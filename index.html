@@ -2894,7 +2894,11 @@ const fitOn = () => reelLen() > 0 && !audioActive() && !AU.live && finiteRun();
 const fitBuild = () => reelLen() * (loopOn() ? 0.72 : 0.88);
 // a set length with a playlist that takes turns (no zoom, no music): the length is shared evenly between the pictures —
 // each gets length / pictures seconds (the hold time only counts when the length is free)
-const plShare = () => { const sm = $('slotmode').value; return reelLen() > 0 && S.mode === 'auto' && S.list.length > 1 && !zoomWanted() && (!S.video || S.fromSlots) && sm !== 'bars' && (!S.fromSlots || sm === 'cycle') && !audioActive() && !AU.live ? reelLen() / S.list.length : 0; };
+const plCycle = () => { const sm = $('slotmode').value; return S.mode === 'auto' && S.list.length > 1 && !zoomWanted() && (!S.video || S.fromSlots) && sm !== 'bars' && (!S.fromSlots || sm === 'cycle') && !audioActive() && !AU.live; };
+const plShare = () => reelLen() > 0 && plCycle() ? reelLen() / S.list.length : 0;
+// the seconds the first picture of such a playlist gets to be painted before the turns begin: half its share, or (free
+// length) twice the hold time, 6 s at least — however many strokes it has (before, 10000 strokes took most of a video)
+const plFirst = () => !plCycle() ? 0 : plShare() ? plShare() * 0.5 : Math.max(6, 2 * +$('hold').value);
 // pacing. The painter fixes the biggest mistake first, so most of the picture is there after the first few % of the
 // strokes and the rest is ever finer detail. 'even change' spreads what you SEE evenly over the run instead: the
 // strokes come on an exponential curve (slow for the big early ones, racing through the fine finish), its steepness
@@ -2967,13 +2971,18 @@ function pace(dt) {
       if (!S.queue.length) S.acc = Math.min(S.acc, 1);
     }
   }
+  // a playlist taking turns, free length: the first picture keeps to its time too (the speed may be quicker, never slower)
+  if (plFirst() && !plShare()) {
+    const need = Math.ceil(zoomStart() * S.total), target = Math.floor(need * fitCurve(elapsed() / plFirst(), need));
+    while (S.count < target && S.queue.length) reveal(S.queue.shift(), { max: 900 });
+  }
   // live modes (zoom, video, playlist): once enough of the first picture has emerged, things start moving and the
   // painting never ends
   // (a video with under on plays straight away: the strokes build up over it while it runs)
   const liveWanted = zoomWanted() || S.video || S.list.length > 1, from = S.video && underOn() ? 0 : liveWanted ? zoomStart() : 1;
   // (also when the first frame / picture is finished early — e.g. a live input that started on a black frame)
   const firstDone = liveWanted && S.workerDone && !S.queue.length && !S.landing.length;
-  if ((liveWanted || infinite()) && (S.count >= Math.ceil(from * S.total) || firstDone || (plShare() && elapsed() >= plShare() * 0.7))) { beginEndless(); return; }      // (a timed playlist: by 70% of the first picture's share at the latest)
+  if ((liveWanted || infinite()) && (S.count >= Math.ceil(from * S.total) || firstDone || (plFirst() && elapsed() >= plFirst() * 1.4))) { beginEndless(); return; }      // (a playlist taking turns: a little after the first picture's time at the latest)
   if (S.workerDone && !S.queue.length && !S.landing.length && !S.done) {
     S.done = true; S.sim = S.finalSim; reliefFlush(true);
     if ((!audioActive() || AU.ended) && !holdOpen()) { S.running = false; S.pausedAt = clock(); }
@@ -3858,7 +3867,8 @@ function stopAll() {
   S.codeBytes = 0;
 }
 function restart() {
-  if (S.mode === 'auto') return startAuto(...S.startArgs);
+  if (S.mode === 'auto') { const r = startAuto(...S.startArgs); Promise.resolve(r).then(() => renderSlots());      // (the playlist's highlight goes back to the picture it starts on)
+    return r; }
   if (S.mode === 'replay') return startReplay(S.name);
 }
 
