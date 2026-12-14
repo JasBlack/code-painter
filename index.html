@@ -1686,7 +1686,7 @@ window.MP4REC = (() => {
 <script>
 'use strict';
 // ─────────────────────────────────────────────────────────────
-//  Code Painter by JAS.BLACK — studio. Version 4.57.2 (see CHANGELOG.md in the release zip).
+//  Code Painter by JAS.BLACK — studio. Version 4.57.3 (see CHANGELOG.md in the release zip).
 //  Auto-paint: any image -> painter-worker.js rebuilds it shape by shape;
 //              every shape is a line of code (E/B/T/R/S calls on a tiny runtime).
 //  Replay:     a hand-coded piece (recreate/pieces/sNN.js) re-run op by op in
@@ -1704,7 +1704,7 @@ const stage = $('stage'), STAGE_X = stage.getContext('2d');
 let X = STAGE_X;      // (pointed at the send canvas while the painting is drawn there: see SEND)
 const MONO = '"Cascadia Mono", Consolas, "SF Mono", Menlo, monospace';
 // the stage colours (neon mono: green + purple on near-black; the toolbar uses the same colours via CSS)
-const APP_VERSION = '4.57.2', FOOTER = `Code Painter by Jas Black`;
+const APP_VERSION = '4.57.3', FOOTER = `Code Painter by Jas Black`;
 { const v = document.getElementById('appver'); if (v) v.textContent = 'v' + APP_VERSION; } // shown while the title is hovered
 const THEMES = {
   neon: { bg: '#0b0b0c', panel: '#141517', panel2: '#0f1011', line: '#26272a', fg: '#ececf0', dim: '#6f6f7a', accent: '#39ff88', accent2: '#8b6cff',
@@ -3179,7 +3179,7 @@ $('lines').onchange = () => {
 // send the painter the view as it is now: target + what is painted (the canvas under the camera, plus the
 // shapes still arriving, as they will end up)
 function sendFrame() {
-  const E = S.endless, w = S.ww, h = S.wh, path = (S.line || S.order !== 'free') && !S.video && !zoomWanted() ? { order: S.order, line: S.line, pic: S.picN || 0, total: S.total } : null, n = path ? 1 : poolSize(), idle = [];     // (a path: one painter only, so the sweep / the line stay one)
+  const E = S.endless, w = S.ww, h = S.wh, split = !S.line && S.order !== 'free' && !S.video && !zoomWanted() && plPath() > 0, n = (S.line || S.order !== 'free') && !split ? 1 : poolSize(), path = (S.line || S.order !== 'free') && !S.video && !zoomWanted() ? { order: S.order, line: S.line, pic: S.picN || 0, total: split ? Math.ceil(S.total / n) : S.total } : null, idle = [];     // (a path: one painter only, so the line stays one — but a sweep timed to a playlist is shared out, a band each, all sweeping together, to keep up)
   if (!E.busy) idle.push(0);
   for (let i = 1; i < n; i++) if (!helper(i - 1).busy) idle.push(i);
   if (!idle.length) return;
@@ -3202,7 +3202,8 @@ function sendFrame() {
   const current = x.getImageData(0, 0, w, h).data;
   // every idle painter gets the frame and its own band of rows (copies first: the buffers are handed over)
   const FMF = FM0 || faceMsg(target, w, h, true);
-  const batch = S.cut ? 96 : speedFactor() > 8 ? 48 : 24, jobs = idle.map((i, j) => ({ i, t: j === idle.length - 1 ? target : target.slice(), c: j === idle.length - 1 ? current : current.slice() }));
+  const pr = path ? plPath() : 0, batch = S.cut ? 96 : pr > 320 ? Math.min(480, Math.ceil(pr * 0.15)) : speedFactor() > 8 ? 48 : 24,      // (a path timed to a playlist: enough strokes each trip to keep up)
+    jobs = idle.map((i, j) => ({ i, t: j === idle.length - 1 ? target : target.slice(), c: j === idle.length - 1 ? current : current.slice() }));
   for (const { i, t, c } of jobs) {
     const msg = { type: 'frame', ...FMF, gen: S.gen, target: t, current: c, n: batch, L: E.Z, abstract: abstractOn(), outline: outlineMode(), rfill: rfillMode(), fresh: S.cut ? S.cut.got / S.cut.need : null, video: !!S.video, path, size: sizeK(), sizeRand: sizeRand(), under: underOn(), band: n > 1 ? [Math.floor(i * h / n), Math.floor((i + 1) * h / n)] : null };
     if (i === 0) { E.busy = true; worker.postMessage(msg, [t.buffer, c.buffer]); continue; }
@@ -15655,7 +15656,7 @@ async function open3D(file) {
   $('hint').textContent = 'Opening the 3D viewer…'; loading('3d');
   try {
     if (location.protocol === 'file:') throw new Error('the 3D input needs the page opened from a web address (a host, or a local server), not from the disk');
-    const V = await import('./viewer3d.js?v=4.57.2');
+    const V = await import('./viewer3d.js?v=4.57.3');
     stopLive();
     LIVE.view3d = await V.open(file, stage);
   } catch (e) { loading(false); $('hint').textContent = `Couldn't open that 3D file (${e.message}).`; return; }
