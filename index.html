@@ -1087,7 +1087,7 @@
 
 <footer class="deck">
   <div class="panel recp" style="width: 274px">
-    <div class="ttl"><b>rec</b><span style="display: flex; align-items: center; overflow: visible"><input id="recstart" type="checkbox" hidden><button type="button" class="mini" id="recstartbtn" style="margin: -5px 0" title="Start painted: a recording of a video, a playlist, a zoom or ∞ starts on the first picture (or the video's first frame) already painted, not on the empty canvas — it is painted before the film starts. Off: the film starts blank and the first picture is painted in it. A single still picture always starts blank">start painted</button></span></div>
+    <div class="ttl"><b>rec</b><span style="display: flex; align-items: center; overflow: visible"><input id="recstart" type="checkbox" hidden><button type="button" class="mini" id="recstartbtn" style="margin: -5px 0" title="Start painted: a recording of a video, a playlist, a zoom or ∞ starts on the first picture (or the video's first frame) already painted, not on the empty canvas — it is painted before the film starts. Off: the film starts blank and the first picture is painted in it. A playlist taking turns with a length set then makes a perfect loop: every picture gets the same time and the last change paints the first picture again, so the last frame is the first. A single still picture always starts blank">start painted</button></span></div>
     <div class="row" style="flex-wrap: nowrap"><select id="recmode" class="sel" style="flex: 1" aria-label="What ⏺ records" title="render: the run starts over and is rendered frame by frame at the size beside it (perfectly smooth; the hint shows how long it will take; live inputs — camera, screen, microphone, 3D — are always recorded live) · live: the stage in real time · interface: the whole page with every knob (the browser asks to share this tab) · from now: the stage from this moment, as it is"><option value="offline" selected>⏺ render (smooth)</option><option value="stage">⏺ live (real time)</option><option value="full">⏺ interface</option><option value="now">⏺ from now</option></select><select id="rsize" class="sel" style="flex: none; width: 92px" aria-label="Render size" title="The size of a rendered video (its short side): 720 is quickest, 4K takes about four times as long as 1080"><option value="480">480p</option><option value="720">720p</option><option value="1080" selected>1080p</option><option value="1440">1440p</option><option value="2160">4K</option></select></div>
     <div class="row" style="flex-wrap: nowrap"><label class="key" title="Draw your mouse pointer onto the stage, so it shows in the recording (e.g. while you turn a 3D object)"><input id="mouseon" type="checkbox"><span class="led"></span>mouse</label>
       <select id="mouseicon" class="sel" title="Pointer icon" aria-label="Pointer icon"><option value="auto" selected>auto</option><option value="arrow">arrow</option><option value="hand">hand</option><option value="dot">dot</option><option value="ring">ring</option><option value="crosshair">crosshair</option><option value="touch">touch</option></select>
@@ -1488,6 +1488,7 @@ window.MP4REC = (() => {
     r.done.catch(() => {});                                   // (reported by stop)
     worker.onerror = e => { e.preventDefault(); r.failed = e.message || 'the recorder stopped'; };
     r.t0 = performance.now();
+    if (opts.hold) { r.holding = true; r.holdAt = r.t0; }      // (starts held: not one frame is taken until hold(false))
     // once per animation frame: hand the canvas to the worker as the frame for the slot that is showing now.
     // If the encoder is far behind, skip the capture: the worker repeats the last picture, so time still runs true.
     // (The browser stops animation frames for a hidden window: the page then calls MP4REC.capture() itself.)
@@ -1671,7 +1672,8 @@ window.MP4REC = (() => {
   // hold: leave a stretch out of a live recording (pictures and sound); the recording carries on afterwards as if it
   // had never stopped (used while a cut is pre-drawn, so the video has no frozen pause in it)
   function hold(on) {
-    const r = R; if (!r || r.offline || r.stopped || !!on === !!r.holding) return;
+    const r = R; if (!r || r.offline || r.stopped) return;
+    if (!!on === !!r.holding) { if (r.tap && r.tap.hold) r.tap.hold(!!on); return; }
     if (on) { r.holding = true; r.holdAt = performance.now(); }
     else { r.t0 += performance.now() - r.holdAt; r.holding = false; }
     if (r.tap && r.tap.hold) r.tap.hold(!!on);
@@ -1684,7 +1686,7 @@ window.MP4REC = (() => {
 <script>
 'use strict';
 // ─────────────────────────────────────────────────────────────
-//  Code Painter by JAS.BLACK — studio. Version 4.56.0 (see CHANGELOG.md in the release zip).
+//  Code Painter by JAS.BLACK — studio. Version 4.57.0 (see CHANGELOG.md in the release zip).
 //  Auto-paint: any image -> painter-worker.js rebuilds it shape by shape;
 //              every shape is a line of code (E/B/T/R/S calls on a tiny runtime).
 //  Replay:     a hand-coded piece (recreate/pieces/sNN.js) re-run op by op in
@@ -1702,7 +1704,7 @@ const stage = $('stage'), STAGE_X = stage.getContext('2d');
 let X = STAGE_X;      // (pointed at the send canvas while the painting is drawn there: see SEND)
 const MONO = '"Cascadia Mono", Consolas, "SF Mono", Menlo, monospace';
 // the stage colours (neon mono: green + purple on near-black; the toolbar uses the same colours via CSS)
-const APP_VERSION = '4.56.0', FOOTER = `Code Painter by Jas Black`;
+const APP_VERSION = '4.57.0', FOOTER = `Code Painter by Jas Black`;
 { const v = document.getElementById('appver'); if (v) v.textContent = 'v' + APP_VERSION; } // shown while the title is hovered
 const THEMES = {
   neon: { bg: '#0b0b0c', panel: '#141517', panel2: '#0f1011', line: '#26272a', fg: '#ececf0', dim: '#6f6f7a', accent: '#39ff88', accent2: '#8b6cff',
@@ -1734,13 +1736,25 @@ const reelLen = () => +$('reelsec').value;      // (0 = free; the free / 15 / 30
 const loopOn = () => $('loop').value !== 'off';
 // a recording that starts on the first picture already painted (rec panel, start: painted): PRE.on while that picture
 // is being painted, before the film starts
-const PRE = { on: false };
+const PRE = { on: false, snap: null, gen: 0, mix: null };
 const preWanted = () => $('recstart').checked;
 { const sync = () => $('recstartbtn').classList.toggle('on', preWanted());
   $('recstart').addEventListener('change', sync);      // (a preset sets the box: the key follows)
-  $('recstartbtn').onclick = () => { $('recstart').checked = !preWanted(); sync(); $('hint').textContent = preWanted() ? 'Start painted: a recording of a video, a playlist, a zoom or ∞ starts on the first picture already painted.' : 'Start blank: a recording starts on the empty canvas.'; }; }
+  $('recstartbtn').onclick = () => { $('recstart').checked = !preWanted(); sync(); $('hint').textContent = preWanted() ? 'Start painted: a recording of a video, a playlist, a zoom or ∞ starts on the first picture already painted. A playlist with a length set loops: it ends painting the first picture again.' : 'Start blank: a recording starts on the empty canvas.'; }; }
 // the film starts here: the run's clock starts over, so a length, a playlist's turns and the hold count from now
-function preRelease() { PRE.on = false; S.t0 = clock() - S.pausedTotal; S.holdT = 0; }
+// A playlist taking turns with a length set then makes a loop: the film starts on the first picture painted, every
+// picture gets an even share, and the last change paints the first picture again over the last one — the last frame
+// is the first frame (PRE.snap, shown through over the last half second), so the video loops without a jump.
+function preRelease() {
+  PRE.on = false; S.t0 = clock() - S.pausedTotal; S.holdT = 0; PRE.snap = null;
+  if (plShare() && S.out) { const c = document.createElement('canvas'); c.width = S.out.width; c.height = S.out.height; c.getContext('2d').drawImage(S.out, 0, 0); PRE.snap = c; }
+}
+const plLoop = () => !!PRE.snap && plShare() > 0;
+// how far into a share the next picture starts being painted (it comes in slowly): in a loop early enough to be
+// finished by the share's end, otherwise so that the change you see sits on the share's edge
+const plAt = () => plLoop() ? 0.22 : 0.6;
+// the loop's last half second: 0 → 1, how much of the first frame shows through (only while recording)
+const loopBack = () => { if (!S.rec || !plLoop()) return 0; const L = reelLen(), e = elapsed(); return e > L + 0.2 ? 0 : clamp01((e - (L - 0.5)) / 0.42); };
 const holdOpen = () => reelLen() > 0 || loopOn();     // (the run's clock keeps going after the painting is done)
 
 function setLayout(name, keep = true) {
@@ -2481,6 +2495,7 @@ async function startAuto(src, name, fileName = '', opts = {}) {
   S.k = outLong() / Math.max(ww, wh); S.ww = ww; S.wh = wh;
   S.out = document.createElement('canvas'); S.out.width = Math.round(ww * S.k); S.out.height = Math.round(wh * S.k);
   S.outX = S.out.getContext('2d');
+  PRE.snap = null;      // (a new run: no loop to close yet)
   S.gen++; S.running = true; S.t0 = clock(); S.pausedTotal = 0; S.pausedAt = 0;
   // abstract: the painter chases a warped, more saturated version of the picture and wanders a little on its own
   S.absSeed = Math.random() * 6.28;
@@ -3308,7 +3323,7 @@ function paceEndless(dt) {
   const sm = $('slotmode').value;
   // (timed to a length: an even share each; the next picture starts 40% of a share early, because it comes in slowly — so the
   // change you see sits on the share's edge and the last picture is on screen as long as the others)
-  if (plShare()) { if (elapsed() >= ((S.picN || 0) + 0.6) * plShare() - 0.001) advancePlaylist(); }
+  if (plShare()) { if (elapsed() >= ((S.picN || 0) + plAt()) * plShare() - 0.001) advancePlaylist(); }
   else if (S.list.length > 1 && !E.travel && (!S.video || S.fromSlots) && sm === 'bars') { if (barCut()) advancePlaylist(); }
   else if (S.list.length > 1 && !E.travel && (!S.video || S.fromSlots) && (!S.fromSlots || sm === 'cycle')) {
     S.holdT += dt;
@@ -3333,7 +3348,7 @@ function paceEndless(dt) {
   // a playlist taking turns: the next picture is painted in over the first 60% of its time (a slow start, as the first
   // picture has), not all at once in the first second
   let turn = 1;
-  if (S.picN > 0 && plCycle() && !hitsLive) { const T = plShare() || +$('hold').value, since = plShare() ? elapsed() - (S.picN - 0.4) * plShare() : S.holdT / 1000, u = clamp01(since / (0.6 * T)); turn = 0.02 + 0.98 * u * u * u * u; }
+  if (S.picN > 0 && plCycle() && !hitsLive) { const T = plShare() || +$('hold').value, since = plShare() ? elapsed() - (S.picN - 1 + plAt()) * plShare() : S.holdT / 1000, u = clamp01(since / (0.6 * T)); turn = 0.02 + 0.98 * u * u * u * u; }
   S.acc = Math.min(S.acc + dt / 1000 * f * drive * slow * turn * Math.min(150, 12 + 0.06 * S.total) * (OFF.on && hqOn() ? 3 : 1), STOP.run ? 1e5 : 180);
   // sections: bolder strokes in the loud parts, finer in the quiet ones
   musicSize(dt);
@@ -3918,12 +3933,15 @@ const REC_TYPES = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=a
 // is painted (not with a song as the music: that paints to the song from its first note)
 async function preLive() {
   const rec = S.rec, hold = on => { if (!S.rec || S.rec !== rec) return; if (rec.mp4) MP4REC.hold(on); else if (on && rec.state === 'recording') rec.pause(); else if (!on && rec.state === 'paused') rec.resume(); };
-  PRE.on = true; hold(true);
+  PRE.on = true; PRE.snap = null; hold(true);
   await restart();
   if (S.mode !== 'auto' || !liveRun() || (audioActive() && !(S.video && AU.el === S.video))) { PRE.on = false; hold(false); return; }
   const t = performance.now();
   await until(() => { if (S.rec === rec && !S.endless.on) $('hint').textContent = `Start painted: painting the first frame (not recorded)… ${S.count} / ${S.total}`; return S.rec !== rec || S.endless.on || !PRE.on; }, 120000);
-  if (PRE.on) preRelease(); hold(false);
+  // (the stage shows the finished picture for a few frames before the recorder is let go, so the film's first frame is
+  // that picture and not one from while it was being painted; the clock and the loop's first frame are taken then)
+  if (S.rec === rec && S.endless.on) { await sleep(180); if (S.rec === rec) { flushLandings(); preRelease(); } } else if (PRE.on) preRelease();
+  hold(false);
   if (S.rec === rec) $('hint').textContent = 'Recording: the film starts on the painted picture. ⏹ stops it.';
 }
 async function startRecording(fromNow = false) {
@@ -3931,7 +3949,7 @@ async function startRecording(fromNow = false) {
   recKey(true, 'stop'); S.lastRec = null; $('savevid').disabled = true;
   if (window.MP4REC && await MP4REC.supported(stage.width, stage.height, fps)) {
     try {
-      await MP4REC.start(stage, { fps, bitrate: 16e6, audio: recAudio() });
+      await MP4REC.start(stage, { fps, bitrate: 16e6, audio: recAudio(), hold: !fromNow && preWanted() });
       S.rec = { mp4: true, now: fromNow, hidden0: AWAKE.hiddenMs }; go(); return;
     } catch (e) { console.warn('MP4 recorder unavailable, using MediaRecorder', e); S.recNote = ` (the MP4 recorder couldn't start: ${e.message}, so the browser's own recorder was used)`; }
   } else S.recNote = ` (this browser has no video encoder for the studio's own MP4 recorder, so its built-in recorder was used: Chrome, Edge or Brave give the steadiest MP4s)`;
@@ -10099,6 +10117,7 @@ function paintPanel(b, now, r) {
   const P = frameShape(b, now);
   X.save(); tracePts(X, P); X.clip();
   if (VZ.mode === 'motion') vizDraw(b, now, r); else if (VZ.on) scorePost(b, now, () => VZ.mode === 'nature' ? natureDraw(b, now) : VZ.mode === 'vector' ? vectorDraw(b, now) : scoreDraw(b, now, VZ.mode === 'organic' ? 'organic' : VZ.mode === 'brush')); else if (S.dg && S.dg.on && S.mode === 'auto' && S.dg.phase !== 'paint') dgDraw(b, now); else paintContent(b, now, r);
+  { const lb = loopBack(); if (lb > 0 && S.out && !VZ.on) { X.globalAlpha = lb; X.drawImage(PRE.snap, b.x, b.y, b.w, b.h); X.globalAlpha = 1; } }      // (a playlist loop closing: the first frame shows through, over the strokes still landing)
   if (SPRAY.wall !== 'none' && S.out && !VZ.on) wallOver(X, b.x, b.y, b.w, b.h);
   if ((GRADE.on || SIGNAL.on || SCOPE.on || LOOK.mode) && (S.out || VZ.on)) { const m = X.getTransform(), r4 = [Math.round(m.a * b.x + m.e), Math.round(m.d * b.y + m.f), Math.round(m.a * b.w), Math.round(m.d * b.h)]; if (S.out) gradeApply(X, ...r4); scopeApply(X, ...r4); lookApply(X, ...r4); signalApply(X, ...r4); }
   AREA.b = b; if (areaOn()) areaCompose(b);
@@ -14154,7 +14173,7 @@ async function renderOffline() {
     // stop-motion on a video (or zoom / playlist): its first frame is painted off-camera — the film starts on a finished
     // drawing, never on the painting building up (and a length counts the drawings only)
     const pre = !SM && preWanted() && S.mode === 'auto' && liveRun();
-    if (pre) PRE.on = true;
+    if (pre) { PRE.on = true; PRE.snap = null; }
     if ((SM || pre) && S.mode === 'auto' && liveRun()) {
       const tw = performance.now(); let g = 0;
       while (!S.endless.on && performance.now() - tw < 600000) {
@@ -15598,7 +15617,7 @@ async function open3D(file) {
   $('hint').textContent = 'Opening the 3D viewer…'; loading('3d');
   try {
     if (location.protocol === 'file:') throw new Error('the 3D input needs the page opened from a web address (a host, or a local server), not from the disk');
-    const V = await import('./viewer3d.js?v=4.56.0');
+    const V = await import('./viewer3d.js?v=4.57.0');
     stopLive();
     LIVE.view3d = await V.open(file, stage);
   } catch (e) { loading(false); $('hint').textContent = `Couldn't open that 3D file (${e.message}).`; return; }
