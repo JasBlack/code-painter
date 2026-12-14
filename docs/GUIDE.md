@@ -39,7 +39,7 @@ When you want more control, switch to **console** (top left).
 - **Live input**: the camera, a shared screen, or a 3D model you can turn.
 - **Text**: type a word and it's painted.
 - **Examples**: a menu of ready pictures.
-- **Playlist** (up to 10 slots): *cycle* (each holds for a few seconds), *hand* (you play them), *bars* (they change on the song's bars).
+- **Playlist** (up to 10 slots): *cycle* (each holds for the **hold** time; with a **length** set and no music, the length is shared evenly between the pictures instead, so a 12 s video of three pictures gives each 4 s. The first picture is painted in about the hold time (4 s at least), however many strokes it has, then holds and the turns begin; each next picture is painted in gradually over the first part of its time), *hand* (you play them), *bars* (they change on the song's bars).
 
 ## Styles (48)
 
