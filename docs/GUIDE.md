@@ -40,7 +40,7 @@ When you want more control, switch to **console** (top left).
 - **Text**: type a word and it's painted.
 - **Examples**: a menu of ready pictures.
 - **Playlist** (up to 10 slots): *cycle* (each holds for the **hold** time; with a **length** set and no music, the length is shared evenly between the pictures instead, so a 12 s video of three pictures gives each 4 s. The first picture is painted in about the hold time (4 s at least), however many strokes it has, then holds and the turns begin; each next picture is painted in gradually over the first part of its time), *hand* (you play them), *bars* (they change on the song's bars). Drag a full slot onto another place to change the order (mouse or pen).
-- **start painted** (rec panel, top right): a recording of a video, a playlist, a zoom or ∞ starts on the first picture, or the video's first frame, already painted, not on the empty canvas. It is painted before the film starts and is not recorded. A single still picture always starts blank. **A looping playlist**: with *start painted* on, a **length** set and the playlist on *cycle* (no music), the video loops perfectly — it starts on the first picture, every picture gets length ÷ pictures, and the last change paints the first picture again over the last one, so the last frame is the first. Don't put the first picture at the end as well.
+- **start painted** (rec panel, top right): a recording of a video, a playlist, a zoom or ∞ starts on the first picture, or the video's first frame, already painted, not on the empty canvas. It is painted before the film starts and is not recorded. A single still picture always starts blank. **A looping playlist**: with *start painted* on, a **length** set and the playlist on *cycle* (no music), the video loops perfectly — it starts on the first picture, every picture gets length ÷ pictures, and the last change paints the first picture again over the last one, so the last frame is the first. Don't put the first picture at the end as well. With the length **free** the loop is one round at the hold time each (three pictures, hold 4 s: 12 s). Without *start painted*, a free-length recording of a playlist ends when every picture has had its turn. With an **order** or **one line** (path panel), each picture's strokes are spread over its turn so the path finishes: give it a longer hold for many strokes.
 
 ## Styles (48)
 
@@ -323,6 +323,8 @@ The local version has 383 hand-coded recreations of JAS.BLACK artworks to **repl
 - **frame**: the first piece's shape, or a fixed one: 5:7 (most pieces), 1:1, 4:5, 9:16, 16:9 or 7:5.
 - **same shape / all shapes**: only the pieces whose own shape matches the frame, or every piece.
 - **crop / fit**: a piece of another shape fills the frame (cropped), or fits inside it whole, with black bars.
+
+A saved PNG (1k, 4K, 8K) is the frame as the stage shows it: with **under** on the picture shows wherever nothing is painted yet, and with **Area** or skipped colours the picture itself shows there, as on the stage.
 
 Saving a picture (PNG, 4K / 8K), stills or a contact sheet during a replay with live strokes or layers saves the canvas as you see it, strokes and layers included.
 

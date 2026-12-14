@@ -1686,7 +1686,7 @@ window.MP4REC = (() => {
 <script>
 'use strict';
 // ─────────────────────────────────────────────────────────────
-//  Code Painter by JAS.BLACK — studio. Version 4.57.0 (see CHANGELOG.md in the release zip).
+//  Code Painter by JAS.BLACK — studio. Version 4.57.2 (see CHANGELOG.md in the release zip).
 //  Auto-paint: any image -> painter-worker.js rebuilds it shape by shape;
 //              every shape is a line of code (E/B/T/R/S calls on a tiny runtime).
 //  Replay:     a hand-coded piece (recreate/pieces/sNN.js) re-run op by op in
@@ -1704,7 +1704,7 @@ const stage = $('stage'), STAGE_X = stage.getContext('2d');
 let X = STAGE_X;      // (pointed at the send canvas while the painting is drawn there: see SEND)
 const MONO = '"Cascadia Mono", Consolas, "SF Mono", Menlo, monospace';
 // the stage colours (neon mono: green + purple on near-black; the toolbar uses the same colours via CSS)
-const APP_VERSION = '4.57.0', FOOTER = `Code Painter by Jas Black`;
+const APP_VERSION = '4.57.2', FOOTER = `Code Painter by Jas Black`;
 { const v = document.getElementById('appver'); if (v) v.textContent = 'v' + APP_VERSION; } // shown while the title is hovered
 const THEMES = {
   neon: { bg: '#0b0b0c', panel: '#141517', panel2: '#0f1011', line: '#26272a', fg: '#ececf0', dim: '#6f6f7a', accent: '#39ff88', accent2: '#8b6cff',
@@ -1736,7 +1736,7 @@ const reelLen = () => +$('reelsec').value;      // (0 = free; the free / 15 / 30
 const loopOn = () => $('loop').value !== 'off';
 // a recording that starts on the first picture already painted (rec panel, start: painted): PRE.on while that picture
 // is being painted, before the film starts
-const PRE = { on: false, snap: null, gen: 0, mix: null };
+const PRE = { on: false, snap: null, len: 0, mix: null };
 const preWanted = () => $('recstart').checked;
 { const sync = () => $('recstartbtn').classList.toggle('on', preWanted());
   $('recstart').addEventListener('change', sync);      // (a preset sets the box: the key follows)
@@ -1747,14 +1747,18 @@ const preWanted = () => $('recstart').checked;
 // is the first frame (PRE.snap, shown through over the last half second), so the video loops without a jump.
 function preRelease() {
   PRE.on = false; S.t0 = clock() - S.pausedTotal; S.holdT = 0; PRE.snap = null;
+  PRE.len = !reelLen() && plCycle() ? S.list.length * +$('hold').value : 0;      // (length free: one round, the hold time each, is the loop's length)
   if (plShare() && S.out) { const c = document.createElement('canvas'); c.width = S.out.width; c.height = S.out.height; c.getContext('2d').drawImage(S.out, 0, 0); PRE.snap = c; }
 }
 const plLoop = () => !!PRE.snap && plShare() > 0;
 // how far into a share the next picture starts being painted (it comes in slowly): in a loop early enough to be
 // finished by the share's end, otherwise so that the change you see sits on the share's edge
 const plAt = () => plLoop() ? 0.22 : 0.6;
+// a path (an order or one line) in a playlist taking turns: a picture is only whole when all its strokes are down along
+// the path, so they are spread over its turn (90% of it) whatever the speed — strokes a second, 0 = no path
+const plPath = () => (S.line || S.order !== 'free') && !S.video && plCycle() ? S.total / (0.9 * (plShare() || +$('hold').value)) : 0;
 // the loop's last half second: 0 → 1, how much of the first frame shows through (only while recording)
-const loopBack = () => { if (!S.rec || !plLoop()) return 0; const L = reelLen(), e = elapsed(); return e > L + 0.2 ? 0 : clamp01((e - (L - 0.5)) / 0.42); };
+const loopBack = () => { if (!S.rec || !plLoop()) return 0; const L = reelLen() || PRE.len, e = elapsed(); return e > L + 0.2 ? 0 : clamp01((e - (L - 0.5)) / 0.42); };
 const holdOpen = () => reelLen() > 0 || loopOn();     // (the run's clock keeps going after the painting is done)
 
 function setLayout(name, keep = true) {
@@ -2495,7 +2499,7 @@ async function startAuto(src, name, fileName = '', opts = {}) {
   S.k = outLong() / Math.max(ww, wh); S.ww = ww; S.wh = wh;
   S.out = document.createElement('canvas'); S.out.width = Math.round(ww * S.k); S.out.height = Math.round(wh * S.k);
   S.outX = S.out.getContext('2d');
-  PRE.snap = null;      // (a new run: no loop to close yet)
+  PRE.snap = null; PRE.len = 0;      // (a new run: no loop to close yet)
   S.gen++; S.running = true; S.t0 = clock(); S.pausedTotal = 0; S.pausedAt = 0;
   // abstract: the painter chases a warped, more saturated version of the picture and wanders a little on its own
   S.absSeed = Math.random() * 6.28;
@@ -2924,7 +2928,7 @@ const fitBuild = () => reelLen() * (loopOn() ? 0.72 : 0.88);
 // a set length with a playlist that takes turns (no zoom, no music): the length is shared evenly between the pictures —
 // each gets length / pictures seconds (the hold time only counts when the length is free)
 const plCycle = () => { const sm = $('slotmode').value; return S.mode === 'auto' && S.list.length > 1 && !zoomWanted() && (!S.video || S.fromSlots) && sm !== 'bars' && (!S.fromSlots || sm === 'cycle') && !audioActive() && !AU.live; };
-const plShare = () => reelLen() > 0 && plCycle() ? reelLen() / S.list.length : 0;
+const plShare = () => { const L = reelLen() || PRE.len; return L > 0 && plCycle() ? L / S.list.length : 0; };
 // the seconds the first picture of such a playlist gets to be painted before the turns begin: half its share, or (free
 // length) the hold time, 4 s at least — however many strokes it has (before, 10000 strokes took most of a video)
 const plFirst = () => !plCycle() ? 0 : plShare() ? plShare() * 0.5 : Math.max(4, +$('hold').value);
@@ -2969,7 +2973,7 @@ function pace(dt) {
     for (let n = 0; n < 12 && S.queue.length && (S.penEnd || 0) - clock() < 120; n++) reveal(S.queue.shift(), { k: 1 });     // (at most a dozen a frame: a catch-up is spread out, never a jump)
   } else if (plShare()) {
     // a playlist timed to a length: the first picture is there (as far as "start" asks) in the first half of its share
-    const need = Math.ceil(zoomStart() * S.total), build = plShare() * 0.5, target = Math.floor(need * fitCurve(elapsed() / build, need)), rate = need / build;
+    const need = Math.ceil((plPath() ? 1 : zoomStart()) * S.total), build = plShare() * 0.5, target = Math.floor(need * fitCurve(elapsed() / build, need)), rate = need / build;
     const anim = { k: Math.min(2, Math.max(0.1, Math.pow(rate / (12 + 0.06 * S.count), -0.6))), max: 900 };
     while (S.count < target && S.queue.length) reveal(S.queue.shift(), anim);
   } else if (fitOn()) {
@@ -3003,13 +3007,13 @@ function pace(dt) {
   }
   // a playlist taking turns, free length: the first picture keeps to its time too (the speed may be quicker, never slower)
   if (plFirst() && !plShare()) {
-    const need = Math.ceil(zoomStart() * S.total), target = Math.floor(need * fitCurve(elapsed() / plFirst(), need));
+    const need = Math.ceil((plPath() ? 1 : zoomStart()) * S.total), target = Math.floor(need * fitCurve(elapsed() / plFirst(), need));
     while (S.count < target && S.queue.length) reveal(S.queue.shift(), { max: 900 });
   }
   // live modes (zoom, video, playlist): once enough of the first picture has emerged, things start moving and the
   // painting never ends
   // (a video with under on plays straight away: the strokes build up over it while it runs)
-  const liveWanted = zoomWanted() || S.video || S.list.length > 1, from = PRE.on ? 1 : S.video && underOn() ? 0 : liveWanted ? zoomStart() : 1;      // (start painted: all of the first picture)
+  const liveWanted = zoomWanted() || S.video || S.list.length > 1, from = PRE.on || plPath() ? 1 : S.video && underOn() ? 0 : liveWanted ? zoomStart() : 1;      // (start painted: all of the first picture)
   // (also when the first frame / picture is finished early — e.g. a live input that started on a black frame)
   const firstDone = liveWanted && S.workerDone && !S.queue.length && !S.landing.length;
   if ((liveWanted || infinite()) && (S.count >= Math.ceil(from * S.total) || firstDone || (plFirst() && !PRE.on && elapsed() >= plFirst() * (plShare() ? 1.1 : 1.4)))) { beginEndless(); return; }      // (a playlist taking turns: a little after the first picture's time at the latest)
@@ -3052,6 +3056,7 @@ function beginEndless() {
   const E = S.endless; if (E.on) return;
   E.on = true; E.busy = false;
   S.queue = []; S.plan = null; S.debt = 0; S.done = false; S.running = true; S.holdT = 0; S.wantNext = false; S.cutN = null;
+  S.picShown = S.total;      // (a path in a playlist: the first picture has had its strokes)
   if (PRE.on) { flushLandings(); preRelease(); }      // (start painted: the film's clock starts here, on the finished first picture)
   // a video starts playing now: with its own soundtrack as the music it starts from the chosen part of the song
   if (S.video) {
@@ -3088,6 +3093,7 @@ function barCut() {
 function advancePlaylist() {
   const prev = S.orig; startCut();
   S.li = (S.li + 1) % S.list.length; S.orig = S.list[S.li].el; S.holdT = 0; S.wantNext = false; S.picN = (S.picN || 0) + 1;
+  S.picShown = 0;
   if (plCycle()) { S.acc = 0; S.queue = []; }      // (no saved-up strokes — or ones still aimed at the last picture — landing at once on the new one)
   if (S.fromSlots) { if (S.video === prev) S.video = null; slotVideo(prev, S.orig); }
   renderSlots();
@@ -3328,7 +3334,11 @@ function paceEndless(dt) {
   else if (S.list.length > 1 && !E.travel && (!S.video || S.fromSlots) && (!S.fromSlots || sm === 'cycle')) {
     S.holdT += dt;
     if (S.holdT >= +$('hold').value * 1000) {
-      if (musicOn() && AU.hits.length && S.holdT < +$('hold').value * 1000 + 4000) S.wantNext = true; else advancePlaylist();
+      if (musicOn() && AU.hits.length && S.holdT < +$('hold').value * 1000 + 4000) S.wantNext = true;
+      // (a recording with the length free ends when every picture has had its turn, not after going round again and
+      // again; the last one stays 40% longer, as it too came in slowly)
+      else if (S.rec && !S.rec.now && !S.rec.screen && !musicOn() && (S.picN || 0) >= S.list.length - 1) { if (!S.capped && S.holdT >= +$('hold').value * 1400) { S.capped = true; recStopSoon(0); } }
+      else advancePlaylist();
     }
   }
   if (S.queue.length < 12 * poolSize()) sendFrame();
@@ -3347,8 +3357,14 @@ function paceEndless(dt) {
   const slow = underOn() && !vbaseOn() && underCover() < 0.97 ? 0.12 : 1;
   // a playlist taking turns: the next picture is painted in over the first 60% of its time (a slow start, as the first
   // picture has), not all at once in the first second
-  let turn = 1;
+  let turn = 1; const pathRate = plPath();
   if (S.picN > 0 && plCycle() && !hitsLive) { const T = plShare() || +$('hold').value, since = plShare() ? elapsed() - (S.picN - 1 + plAt()) * plShare() : S.holdT / 1000, u = clamp01(since / (0.6 * T)); turn = 0.02 + 0.98 * u * u * u * u; }
+  if (pathRate) {      // (one picture's strokes, no more: then it rests until the next turn)
+    S.acc = Math.min(S.acc + dt / 1000 * pathRate, 4000);
+    while (S.acc >= 1 && S.queue.length && (S.picShown || 0) < S.total) { reveal(S.queue.shift(), { k: 0.6, max: 400 }); S.acc -= 1; S.picShown = (S.picShown || 0) + 1; }
+    if (!S.queue.length || S.picShown >= S.total) S.acc = Math.min(S.acc, 1);
+    musicSize(dt); return;
+  }
   S.acc = Math.min(S.acc + dt / 1000 * f * drive * slow * turn * Math.min(150, 12 + 0.06 * S.total) * (OFF.on && hqOn() ? 3 : 1), STOP.run ? 1e5 : 180);
   // sections: bolder strokes in the loud parts, finer in the quiet ones
   musicSize(dt);
@@ -3599,7 +3615,7 @@ async function autoProgram(opts = {}) {
   return wrapper(`${callList()}\n${playerJS(o)}`);
 }
 // render the finished picture big (auto: redraw the recorded calls at scale; replay: re-run the piece at scale)
-async function renderBig(longSide) {
+async function renderBig(longSide, noBg) {
   if (S.dg && S.dg.on && S.mode === 'auto' && S.dg.phase !== 'paint') return dgCanvas(longSide);
   if (S.mode === 'auto' && S.endless.on) return endlessView(longSide / Math.max(S.out.width, S.out.height));
   if (S.mode === 'auto' && RLF.on) { const cv = reliefBig(longSide / Math.max(S.out.width, S.out.height)); if (cv) return cv; }
@@ -3608,7 +3624,7 @@ async function renderBig(longSide) {
     cv.width = Math.round(S.out.width * k); cv.height = Math.round(S.out.height * k);
     const x = cv.getContext('2d'); x.setTransform(k, 0, 0, k, 0, 0);
     if (vbaseOn() && S.target) { x.setTransform(1, 0, 0, 1, 0, 0); vecBaseOn(x, { d: S.target, w: S.ww, h: S.wh, id: 'vb' }, cv.width, cv.height); x.setTransform(k, 0, 0, k, 0, 0); }
-    else SHP.lib(x).bg(S.bgHex);
+    else if (!noBg) SHP.lib(x).bg(S.bgHex);
     for (const d of S.drawn) drawQ(x, d);
     if (SPRAY.wall !== 'none') { x.setTransform(1, 0, 0, 1, 0, 0); wallOver(x, 0, 0, cv.width, cv.height); }
     return cv;
@@ -10242,6 +10258,26 @@ function areaMask(W, H, src) {
   }
   AREA.key = key; return AREA.cv;
 }
+// a saved still as the stage shows it: the picture under the painting (Under), the grade and looks, then Area's
+// cut-outs — the picture itself where nothing is painted — over it, at the still's own size
+function stillAsShown(cv) {
+  const W = cv.width, H = cv.height, src = areaSrc();
+  if (underOn() && !vbaseOn() && src) {
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
+    const E = S.endless, v = E.on ? Math.exp(E.Z - E.Zb) : 1;
+    x.save(); x.translate(W / 2, H / 2); x.scale(v, v); x.translate(-W / 2, -H / 2); drawCover(x, src, 0, 0, W, H); x.restore();
+    x.drawImage(cv, 0, 0); cv = c;
+  }
+  cv = graded(cv);
+  if (areaOn() && src) try {
+    if (cv === S.out) { const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(cv, 0, 0); cv = c; }
+    const mw = Math.max(2, Math.min(1440, W)), mask = areaMask(mw, Math.max(2, Math.round(mw * H / W)), src);     // (the mask as the stage builds it, so its edge is the same)
+    const o = document.createElement('canvas'); o.width = W; o.height = H; const ox = o.getContext('2d'); ox.imageSmoothingQuality = 'high';
+    drawCover(ox, src, 0, 0, W, H); ox.globalCompositeOperation = 'destination-out'; ox.drawImage(mask, 0, 0, W, H);
+    const x = cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.drawImage(o, 0, 0);
+  } catch (e) { /* a source that can't be read: the painting is saved whole */ }
+  return cv;
+}
 // each frame, over the finished painting: the source with the marked areas cut out of it (invert: only they are kept)
 function areaCompose(b) {
   const src = areaSrc(); if (!src) return;
@@ -12359,7 +12395,8 @@ function drawRewind(b) {
 function reelStep() {
   if (S.mode === 'idle' || !S.out) return;
   const song = audioActive() && !(S.video && AU.el === S.video);
-  if (S.rec && reelLen() && !song && S.running && elapsed() >= reelLen() && !S.capped) { S.capped = true; recStopSoon(0); }
+  const RL = reelLen() || PRE.len;      // (a playlist loop with the length free: one round)
+  if (S.rec && RL && !song && S.running && elapsed() >= RL && !S.capped) { S.capped = true; recStopSoon(0); }
   if (!loopOn() || !finiteRun()) { S.dz = 0; return; }
   let dz = 0;
   if (song) dz = !S.songOn ? 0 : AU.ended ? 1 : clamp01(((aTime() - AU.in) / Math.max(0.01, AU.out - AU.in) - 0.86) / 0.14);
@@ -13922,6 +13959,7 @@ async function runReplay() {
 // how many strokes this frame will want (a generous guess: waiting longer only costs render time)
 function demand(dt) {
   const E = S.endless, f = speedFactor(), hq = OFF.on && hqOn() ? 3 : 1;      // (hq offline: three times the strokes in every frame of a video / zoom)
+  if (E.on && plPath()) return (S.picShown || 0) >= S.total ? 0 : Math.min(2000, Math.ceil(S.acc + dt / 1000 * plPath() * 1.5) + 1);
   if (E.on) return Math.min(STOP.run ? 1e5 : 400 * hq, Math.ceil(((f === Infinity ? 120 : S.acc + dt / 1000 * f * 1.5 * Math.min(150, 12 + 0.06 * S.total)) + S.debt) * hq) + 1);
   const rest = S.total - S.count; if (rest <= 0 || S.waitAudio) return 0;
   const m0 = (S.video && AU.el === S.video) ? 'none' : musicMode(), mode = m0 === 'hits' && !S.plan ? 'flow' : m0;
@@ -14186,7 +14224,7 @@ async function renderOffline() {
     const song = !!(pcm && AU.el), silentVideo = S.mode === 'auto' && S.video && !AU.el && !S.fromSlots;
     if (OFF.stopped) throw new Error('stopped');       // (⏹ while it was still getting ready: nothing to save)
     OFF.t0 = OFF.t;
-    OFF.endAt = OFF.t0 + (reelLen() ? reelLen() * 1000 : S.mode === 'auto' && liveRun() && !song && !silentVideo ? 30000 : 20 * 60000);
+    OFF.endAt = OFF.t0 + (reelLen() || PRE.len ? (reelLen() || PRE.len) * 1000 : S.mode === 'auto' && liveRun() && !song && !silentVideo ? 30000 : 20 * 60000);
     for (let i = 0; ; i++) {
       OFF.frame = i; OFF.t = OFF.t0 + i * dt;
       if (i && OFF.t >= OFF.endAt - 1e-6) break;          // (the length is up: this frame would be one too many)
@@ -15511,7 +15549,7 @@ $('savepng').onclick = async () => {
   if (S.mode === 'auto') flushLandings();
   $('hint').textContent = L > 1 ? `Rendering ${L >= 7680 ? '8K' : '4K'} PNG…` : 'Saving PNG…';
   try {
-    const cv = graded(L > 1 || (S.mode === 'auto' && S.endless.on) ? await renderBig(L > 1 ? L : Math.max(S.out.width, S.out.height)) : S.out);
+    const cv = stillAsShown(L > 1 || (S.mode === 'auto' && S.endless.on) ? await renderBig(L > 1 ? L : Math.max(S.out.width, S.out.height), underOn() && !vbaseOn()) : S.out);
     cv.toBlob(b => { if (!b) return; jbSaved(); download(b, `${safeName()}-${L > 1 ? (L >= 7680 ? '8k' : '4k') : 'code'}.png`); $('hint').textContent = `Saved ${cv.width}×${cv.height} PNG (${(b.size / 1e6).toFixed(1)} MB).`; }, 'image/png');
   } catch (e) { $('hint').textContent = 'Could not render that size: ' + e.message; }
 };
@@ -15617,7 +15655,7 @@ async function open3D(file) {
   $('hint').textContent = 'Opening the 3D viewer…'; loading('3d');
   try {
     if (location.protocol === 'file:') throw new Error('the 3D input needs the page opened from a web address (a host, or a local server), not from the disk');
-    const V = await import('./viewer3d.js?v=4.57.0');
+    const V = await import('./viewer3d.js?v=4.57.2');
     stopLive();
     LIVE.view3d = await V.open(file, stage);
   } catch (e) { loading(false); $('hint').textContent = `Couldn't open that 3D file (${e.message}).`; return; }
