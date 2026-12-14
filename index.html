@@ -311,6 +311,11 @@
   .slot.on { box-shadow: 0 0 0 2px var(--accent), 0 2px 0 var(--keyshadow); }
   .slot.on .n .led { background: var(--accent); box-shadow: 0 0 4px color-mix(in srgb, var(--accent) 90%, transparent); }
   .slot.drop { border-color: var(--accent); }
+  .slot.full { cursor: grab; }
+  .slot.moving { z-index: 5; opacity: .85; cursor: grabbing; box-shadow: 0 6px 14px rgba(0,0,0,.5); transition: none; }
+  .slot.moving .slotx { display: none !important; }
+  body.slotmove .slot.drop { box-shadow: 0 0 0 2px var(--accent2); }
+  body.slotmove, body.slotmove * { cursor: grabbing !important; user-select: none; }
   .slot .vid { position: absolute; right: 4px; bottom: 4px; padding: 1px 4px; border-radius: 3px; background: rgba(10,10,11,.72); color: #e4e4e1; font-size: 7.5px; display: none; }
   .slot.isvid .vid { display: block; }
   .slot .slotx { display: none; position: absolute; top: -7px; right: -7px; width: 18px; height: 18px; padding: 0; border-radius: 50%; border: 1px solid var(--keyline); background: var(--key); color: var(--text); font-size: 9px; line-height: 1; cursor: pointer; }
@@ -938,7 +943,7 @@
     <canvas id="vtlc" aria-label="Video timeline"></canvas>
     <select id="vspeed" data-seg data-tight aria-label="Video speed" title="Video playback speed (slower = the painter keeps up better)"><option value="1" selected>1×</option><option value="0.75">.75</option><option value="0.5">.5</option><option value="0.25">.25</option></select>
   </div>
-  <div class="panel playlist" id="slots" title="Up to ten pictures or videos. Drop them on a slot (or click it and pick several): they fill that slot and the next empty ones. Click a full slot, or press 1 – 9 / 0, to paint it over the current picture">
+  <div class="panel playlist" id="slots" title="Up to ten pictures or videos. Drop them on a slot (or click it and pick several): they fill that slot and the next empty ones. Click a full slot, or press 1 – 9 / 0, to paint it over the current picture. Drag a full slot onto another place to move it there">
     <div style="display: flex; flex-direction: column; gap: 4px; width: 62px; flex: none"><span class="ttl"><b>playlist</b></span></div>
     <button type="button" class="slot" data-i="0"><span class="n"><i class="led"></i>1</span><span class="plus">+</span><span class="vid">▶ video</span><span class="slotx" role="button" title="Empty this slot">✕</span></button>
     <button type="button" class="slot" data-i="1"><span class="n"><i class="led"></i>2</span><span class="plus">+</span><span class="vid">▶ video</span><span class="slotx" role="button" title="Empty this slot">✕</span></button>
@@ -1082,7 +1087,7 @@
 
 <footer class="deck">
   <div class="panel recp" style="width: 274px">
-    <div class="ttl"><b>rec</b><span>fps · length · loop</span></div>
+    <div class="ttl"><b>rec</b><span style="display: flex; align-items: center; overflow: visible"><input id="recstart" type="checkbox" hidden><button type="button" class="mini" id="recstartbtn" style="margin: -5px 0" title="Start painted: a recording of a video, a playlist, a zoom or ∞ starts on the first picture (or the video's first frame) already painted, not on the empty canvas — it is painted before the film starts. Off: the film starts blank and the first picture is painted in it. A single still picture always starts blank">start painted</button></span></div>
     <div class="row" style="flex-wrap: nowrap"><select id="recmode" class="sel" style="flex: 1" aria-label="What ⏺ records" title="render: the run starts over and is rendered frame by frame at the size beside it (perfectly smooth; the hint shows how long it will take; live inputs — camera, screen, microphone, 3D — are always recorded live) · live: the stage in real time · interface: the whole page with every knob (the browser asks to share this tab) · from now: the stage from this moment, as it is"><option value="offline" selected>⏺ render (smooth)</option><option value="stage">⏺ live (real time)</option><option value="full">⏺ interface</option><option value="now">⏺ from now</option></select><select id="rsize" class="sel" style="flex: none; width: 92px" aria-label="Render size" title="The size of a rendered video (its short side): 720 is quickest, 4K takes about four times as long as 1080"><option value="480">480p</option><option value="720">720p</option><option value="1080" selected>1080p</option><option value="1440">1440p</option><option value="2160">4K</option></select></div>
     <div class="row" style="flex-wrap: nowrap"><label class="key" title="Draw your mouse pointer onto the stage, so it shows in the recording (e.g. while you turn a 3D object)"><input id="mouseon" type="checkbox"><span class="led"></span>mouse</label>
       <select id="mouseicon" class="sel" title="Pointer icon" aria-label="Pointer icon"><option value="auto" selected>auto</option><option value="arrow">arrow</option><option value="hand">hand</option><option value="dot">dot</option><option value="ring">ring</option><option value="crosshair">crosshair</option><option value="touch">touch</option></select>
@@ -1679,7 +1684,7 @@ window.MP4REC = (() => {
 <script>
 'use strict';
 // ─────────────────────────────────────────────────────────────
-//  Code Painter by JAS.BLACK — studio. Version 4.55.5 (see CHANGELOG.md in the release zip).
+//  Code Painter by JAS.BLACK — studio. Version 4.56.0 (see CHANGELOG.md in the release zip).
 //  Auto-paint: any image -> painter-worker.js rebuilds it shape by shape;
 //              every shape is a line of code (E/B/T/R/S calls on a tiny runtime).
 //  Replay:     a hand-coded piece (recreate/pieces/sNN.js) re-run op by op in
@@ -1697,7 +1702,7 @@ const stage = $('stage'), STAGE_X = stage.getContext('2d');
 let X = STAGE_X;      // (pointed at the send canvas while the painting is drawn there: see SEND)
 const MONO = '"Cascadia Mono", Consolas, "SF Mono", Menlo, monospace';
 // the stage colours (neon mono: green + purple on near-black; the toolbar uses the same colours via CSS)
-const APP_VERSION = '4.55.5', FOOTER = `Code Painter by Jas Black`;
+const APP_VERSION = '4.56.0', FOOTER = `Code Painter by Jas Black`;
 { const v = document.getElementById('appver'); if (v) v.textContent = 'v' + APP_VERSION; } // shown while the title is hovered
 const THEMES = {
   neon: { bg: '#0b0b0c', panel: '#141517', panel2: '#0f1011', line: '#26272a', fg: '#ececf0', dim: '#6f6f7a', accent: '#39ff88', accent2: '#8b6cff',
@@ -1727,6 +1732,15 @@ const clock = () => OFF.on ? OFF.t : performance.now();
 // the reel: a set length (0 = free), and whether a finished painting loops back to empty
 const reelLen = () => +$('reelsec').value;      // (0 = free; the free / 15 / 30 / 60 buttons set the slider)
 const loopOn = () => $('loop').value !== 'off';
+// a recording that starts on the first picture already painted (rec panel, start: painted): PRE.on while that picture
+// is being painted, before the film starts
+const PRE = { on: false };
+const preWanted = () => $('recstart').checked;
+{ const sync = () => $('recstartbtn').classList.toggle('on', preWanted());
+  $('recstart').addEventListener('change', sync);      // (a preset sets the box: the key follows)
+  $('recstartbtn').onclick = () => { $('recstart').checked = !preWanted(); sync(); $('hint').textContent = preWanted() ? 'Start painted: a recording of a video, a playlist, a zoom or ∞ starts on the first picture already painted.' : 'Start blank: a recording starts on the empty canvas.'; }; }
+// the film starts here: the run's clock starts over, so a length, a playlist's turns and the hold count from now
+function preRelease() { PRE.on = false; S.t0 = clock() - S.pausedTotal; S.holdT = 0; }
 const holdOpen = () => reelLen() > 0 || loopOn();     // (the run's clock keeps going after the painting is done)
 
 function setLayout(name, keep = true) {
@@ -2923,6 +2937,7 @@ function pace(dt) {
   // real paint behind the painter (a slow graphics card): the painter waits for it rather than piling strokes up (not with a song or a set length: those keep time)
   if (WC.live && !WC.vid && !reelLen() && !(audioActive() && !AU.ended) && !AU.live && WC.q.length + OIL.q.length > 24) return;      // (a set length keeps time too)
   if (S.endless.on) return paceEndless(dt);
+  if (PRE.on) { while (S.queue.length) reveal(S.queue.shift()); }      // (start painted: the first picture, off camera, as fast as the painter gives it)
   if (!OFF.on) musicHold(Math.max(0, demand(dt)));
   musicSize(dt);
   // (a video's own soundtrack hasn't started yet while its first frame emerges: plain speed pacing until then)
@@ -2979,10 +2994,10 @@ function pace(dt) {
   // live modes (zoom, video, playlist): once enough of the first picture has emerged, things start moving and the
   // painting never ends
   // (a video with under on plays straight away: the strokes build up over it while it runs)
-  const liveWanted = zoomWanted() || S.video || S.list.length > 1, from = S.video && underOn() ? 0 : liveWanted ? zoomStart() : 1;
+  const liveWanted = zoomWanted() || S.video || S.list.length > 1, from = PRE.on ? 1 : S.video && underOn() ? 0 : liveWanted ? zoomStart() : 1;      // (start painted: all of the first picture)
   // (also when the first frame / picture is finished early — e.g. a live input that started on a black frame)
   const firstDone = liveWanted && S.workerDone && !S.queue.length && !S.landing.length;
-  if ((liveWanted || infinite()) && (S.count >= Math.ceil(from * S.total) || firstDone || (plFirst() && elapsed() >= plFirst() * 1.4))) { beginEndless(); return; }      // (a playlist taking turns: a little after the first picture's time at the latest)
+  if ((liveWanted || infinite()) && (S.count >= Math.ceil(from * S.total) || firstDone || (plFirst() && !PRE.on && elapsed() >= plFirst() * (plShare() ? 1.1 : 1.4)))) { beginEndless(); return; }      // (a playlist taking turns: a little after the first picture's time at the latest)
   if (S.workerDone && !S.queue.length && !S.landing.length && !S.done) {
     S.done = true; S.sim = S.finalSim; reliefFlush(true);
     if ((!audioActive() || AU.ended) && !holdOpen()) { S.running = false; S.pausedAt = clock(); }
@@ -3022,6 +3037,7 @@ function beginEndless() {
   const E = S.endless; if (E.on) return;
   E.on = true; E.busy = false;
   S.queue = []; S.plan = null; S.debt = 0; S.done = false; S.running = true; S.holdT = 0; S.wantNext = false; S.cutN = null;
+  if (PRE.on) { flushLandings(); preRelease(); }      // (start painted: the film's clock starts here, on the finished first picture)
   // a video starts playing now: with its own soundtrack as the music it starts from the chosen part of the song
   if (S.video) {
     if (!S.video.srcObject) S.video.playbackRate = +$('vspeed').value;
@@ -3290,7 +3306,9 @@ function paceEndless(dt) {
   // playlist without zoom: on the bars (a change on the first beat of every n bars), or hold each picture, then move
   // on (with music: on the next hit, so the change lands on the beat)
   const sm = $('slotmode').value;
-  if (plShare()) { if (elapsed() >= ((S.picN || 0) + 1) * plShare() - 0.001) advancePlaylist(); }      // (timed to a length: an even share each)
+  // (timed to a length: an even share each; the next picture starts 40% of a share early, because it comes in slowly — so the
+  // change you see sits on the share's edge and the last picture is on screen as long as the others)
+  if (plShare()) { if (elapsed() >= ((S.picN || 0) + 0.6) * plShare() - 0.001) advancePlaylist(); }
   else if (S.list.length > 1 && !E.travel && (!S.video || S.fromSlots) && sm === 'bars') { if (barCut()) advancePlaylist(); }
   else if (S.list.length > 1 && !E.travel && (!S.video || S.fromSlots) && (!S.fromSlots || sm === 'cycle')) {
     S.holdT += dt;
@@ -3315,7 +3333,7 @@ function paceEndless(dt) {
   // a playlist taking turns: the next picture is painted in over the first 60% of its time (a slow start, as the first
   // picture has), not all at once in the first second
   let turn = 1;
-  if (S.picN > 0 && plCycle() && !hitsLive) { const T = plShare() || +$('hold').value, since = plShare() ? elapsed() - S.picN * plShare() : S.holdT / 1000, u = clamp01(since / (0.6 * T)); turn = 0.02 + 0.98 * u * u * u * u; }
+  if (S.picN > 0 && plCycle() && !hitsLive) { const T = plShare() || +$('hold').value, since = plShare() ? elapsed() - (S.picN - 0.4) * plShare() : S.holdT / 1000, u = clamp01(since / (0.6 * T)); turn = 0.02 + 0.98 * u * u * u * u; }
   S.acc = Math.min(S.acc + dt / 1000 * f * drive * slow * turn * Math.min(150, 12 + 0.06 * S.total) * (OFF.on && hqOn() ? 3 : 1), STOP.run ? 1e5 : 180);
   // sections: bolder strokes in the loud parts, finer in the quiet ones
   musicSize(dt);
@@ -3889,15 +3907,27 @@ function recStopSoon(ms) {
 const recMode = () => $('recmode').value;       // offline (render, hq) | stage (live) | full (interface) | now
 // the record key: a dot and its word — the dot turns red while it records (or renders)
 const recKey = (on, word) => { const k = $('rec'); k.classList.toggle('on', on); k.innerHTML = `<i class="dot"></i>${word}`; };
-const recIdle = () => recKey(false, 'record');
+const recIdle = () => { PRE.on = false; recKey(false, 'record'); };
 const recName = ext => `code-painter-${S.name.replace(/[^\w-]+/g, '_')}-${S.rec && S.rec.screen || S.recScreen ? 'full-interface' : document.body.dataset.layout + (DISPLAY === 'studio' ? '' : '-' + DISPLAY)}.${ext}`;
 // (sound is recorded only while a song, a video's soundtrack or a live sound is driving the painting; otherwise the
 // video has no audio track at all)
 // the browser's own recorder (when the MP4 recorder can't run): MP4 wherever the browser can make one (Chrome, Edge,
 // Safari), WebM otherwise (Firefox)
 const REC_TYPES = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
+// a live recording that starts painted: the run starts over with the recorder held; it is let go once the first picture
+// is painted (not with a song as the music: that paints to the song from its first note)
+async function preLive() {
+  const rec = S.rec, hold = on => { if (!S.rec || S.rec !== rec) return; if (rec.mp4) MP4REC.hold(on); else if (on && rec.state === 'recording') rec.pause(); else if (!on && rec.state === 'paused') rec.resume(); };
+  PRE.on = true; hold(true);
+  await restart();
+  if (S.mode !== 'auto' || !liveRun() || (audioActive() && !(S.video && AU.el === S.video))) { PRE.on = false; hold(false); return; }
+  const t = performance.now();
+  await until(() => { if (S.rec === rec && !S.endless.on) $('hint').textContent = `Start painted: painting the first frame (not recorded)… ${S.count} / ${S.total}`; return S.rec !== rec || S.endless.on || !PRE.on; }, 120000);
+  if (PRE.on) preRelease(); hold(false);
+  if (S.rec === rec) $('hint').textContent = 'Recording: the film starts on the painted picture. ⏹ stops it.';
+}
 async function startRecording(fromNow = false) {
-  const fps = +$('recfps').value || 30, go = () => { if (fromNow) $('hint').textContent = 'Recording from now: ⏹ stops it.'; else restart(); };
+  const fps = +$('recfps').value || 30, go = () => { if (fromNow) $('hint').textContent = 'Recording from now: ⏹ stops it.'; else if (preWanted()) preLive(); else restart(); };
   recKey(true, 'stop'); S.lastRec = null; $('savevid').disabled = true;
   if (window.MP4REC && await MP4REC.supported(stage.width, stage.height, fps)) {
     try {
@@ -10010,6 +10040,16 @@ function clearSlot(i) {
   }
   renderSlots();
 }
+// a slot dragged onto another place: it moves there and the ones between shift along (the painting carries on)
+function moveSlot(a, b) {
+  if (a === b || !SLOTS[a]) return;
+  const s = SLOTS.splice(a, 1)[0]; SLOTS.splice(b, 0, s);
+  if (S.fromSlots) {
+    const list = slotList(), k = list.findIndex(t => t.el === S.orig);
+    if (list.length && k >= 0) { S.list = list; S.li = k; S.startArgs = [S.orig, list[k].name, '', { list: list.length > 1 ? list : null, slots: true, first: k, video: S.orig instanceof HTMLVideoElement ? S.orig : null }]; }
+  }
+  renderSlots(); $('hint').textContent = `Playlist: ${s.name} moved to place ${b + 1}.`;
+}
 async function playSlot(i) {
   const s = SLOTS[i]; if (!s) return;
   const list = slotList(), k = list.findIndex(t => t.el === s.el);
@@ -14113,13 +14153,15 @@ async function renderOffline() {
     if (S.mode === 'auto') await until(() => S.bgSet && painterReady(), 15000);
     // stop-motion on a video (or zoom / playlist): its first frame is painted off-camera — the film starts on a finished
     // drawing, never on the painting building up (and a length counts the drawings only)
-    if (SM && S.mode === 'auto' && liveRun()) {
+    const pre = !SM && preWanted() && S.mode === 'auto' && liveRun();
+    if (pre) PRE.on = true;
+    if ((SM || pre) && S.mode === 'auto' && liveRun()) {
       const tw = performance.now(); let g = 0;
       while (!S.endless.on && performance.now() - tw < 600000) {
         OFF.t += dt * 4; await feedPainter(dt * 4); step(OFF.t, dt * 4);
-        if (++g % 10 === 0) $('hint').textContent = `Stop-motion: painting the first frame (not recorded)… ${S.count} / ${S.total}`;
+        if (++g % 10 === 0) $('hint').textContent = `${pre ? 'Start painted' : 'Stop-motion'}: painting the first frame (not recorded)… ${S.count} / ${S.total}`;
       }
-      flushLandings();
+      flushLandings(); if (pre && PRE.on) preRelease();
     }
     // runs with no end of their own (zoom, video, playlist, ∞) and no song or length: 30 s
     const song = !!(pcm && AU.el), silentVideo = S.mode === 'auto' && S.video && !AU.el && !S.fromSlots;
@@ -14185,7 +14227,7 @@ async function renderOffline() {
   if (STOP.run && STOP.tw && STOP.nd > 4) { const px = (+$('rsize').value || 1080) / 1080, s1 = ((performance.now() - STOP.tw) / 1000 / STOP.nd - 0.1 * px * px) / STOP.est.per, old = +store('cp-stopcal') || 0; if (s1 > 0 && isFinite(s1)) store('cp-stopcal', String(old ? old * 0.5 + s1 * 0.5 : s1)); }     // (this computer's real pace, for the next estimate)
   STOP.tw = 0;
   RS = liveRS(); applyStageSize(true); STOP.run = false; STOP.jit = null; STOP.flk = 1;
-  OFF.on = false; OFF.pcm = null; const T = OFF.timers; OFF.timers = []; OFF.parked = 0; for (const x of T) x.r();
+  OFF.on = false; PRE.on = false; OFF.pcm = null; const T = OFF.timers; OFF.timers = []; OFF.parked = 0; for (const x of T) x.r();
   S.rec = null; document.body.classList.remove('rendering'); recIdle();
   rebase(performance.now() - vt);
   if (S.running) { S.running = false; S.pausedAt = performance.now(); if (S.mode === 'auto') { worker.postMessage({ type: 'pause' }); helpersPost({ type: 'pause' }); } }
@@ -15043,9 +15085,29 @@ $('file').onchange = e => { openFiles([...e.target.files]); e.target.value = '';
 }
 
 // slots: click an empty slot to choose pictures, a full one to play it; drop pictures on a slot; 1 – 9 / 0 play them
-let slotPick = 0;
+let slotPick = 0, slotDragged = 0;
 document.querySelectorAll('#slots .slot').forEach((el, i) => {
-  el.onclick = e => { if (e.target.classList.contains('slotx')) { clearSlot(i); return; } if (SLOTS[i]) playSlot(i); else { slotPick = i; $('slotfile').click(); } };
+  // drag a full slot (mouse or pen) onto another place to move it there
+  el.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'touch' || e.button || !SLOTS[i] || e.target.classList.contains('slotx') || OFF.on) return;
+    const x0 = e.clientX, y0 = e.clientY, all = [...document.querySelectorAll('#slots .slot')]; let on = false, to = -1;
+    const rects = all.map(t => t.getBoundingClientRect()), at = ev => rects.findIndex(r => { return ev.clientX >= r.left - 4 && ev.clientX <= r.right + 4 && ev.clientY >= r.top - 30 && ev.clientY <= r.bottom + 30; });
+    const move = ev => {
+      if (!on && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 8) return;
+      if (!on) { on = true; el.classList.add('moving'); document.body.classList.add('slotmove'); }
+      el.style.transform = `translate(${ev.clientX - x0}px, ${Math.max(-14, Math.min(14, ev.clientY - y0))}px)`;
+      const j = at(ev); if (j !== to) { all.forEach(t => t.classList.remove('drop')); to = j; if (j >= 0 && j !== i) all[j].classList.add('drop'); }
+    };
+    const up = () => {
+      removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+      if (!on) return;
+      el.classList.remove('moving'); el.style.transform = ''; document.body.classList.remove('slotmove'); all.forEach(t => t.classList.remove('drop'));
+      slotDragged = performance.now();      // (the click that follows the drop plays nothing)
+      if (to >= 0 && to !== i) moveSlot(i, to);
+    };
+    addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  });
+  el.onclick = e => { if (performance.now() - slotDragged < 350) return; if (e.target.classList.contains('slotx')) { clearSlot(i); return; } if (SLOTS[i]) playSlot(i); else { slotPick = i; $('slotfile').click(); } };
   el.addEventListener('dragover', e => { e.preventDefault(); e.stopPropagation(); el.classList.add('drop'); });
   el.addEventListener('dragleave', () => el.classList.remove('drop'));
   el.addEventListener('drop', e => {
@@ -15536,7 +15598,7 @@ async function open3D(file) {
   $('hint').textContent = 'Opening the 3D viewer…'; loading('3d');
   try {
     if (location.protocol === 'file:') throw new Error('the 3D input needs the page opened from a web address (a host, or a local server), not from the disk');
-    const V = await import('./viewer3d.js?v=4.55.5');
+    const V = await import('./viewer3d.js?v=4.56.0');
     stopLive();
     LIVE.view3d = await V.open(file, stage);
   } catch (e) { loading(false); $('hint').textContent = `Couldn't open that 3D file (${e.message}).`; return; }
