@@ -2997,7 +2997,7 @@ function pace(dt) {
   const liveWanted = zoomWanted() || S.video || S.list.length > 1, from = PRE.on ? 1 : S.video && underOn() ? 0 : liveWanted ? zoomStart() : 1;      // (start painted: all of the first picture)
   // (also when the first frame / picture is finished early — e.g. a live input that started on a black frame)
   const firstDone = liveWanted && S.workerDone && !S.queue.length && !S.landing.length;
-  if ((liveWanted || infinite()) && (S.count >= Math.ceil(from * S.total) || firstDone || (plFirst() && !PRE.on && elapsed() >= plFirst() * 1.4))) { beginEndless(); return; }      // (a playlist taking turns: a little after the first picture's time at the latest)
+  if ((liveWanted || infinite()) && (S.count >= Math.ceil(from * S.total) || firstDone || (plFirst() && !PRE.on && elapsed() >= plFirst() * (plShare() ? 1.1 : 1.4)))) { beginEndless(); return; }      // (a playlist taking turns: a little after the first picture's time at the latest)
   if (S.workerDone && !S.queue.length && !S.landing.length && !S.done) {
     S.done = true; S.sim = S.finalSim; reliefFlush(true);
     if ((!audioActive() || AU.ended) && !holdOpen()) { S.running = false; S.pausedAt = clock(); }
@@ -3306,7 +3306,9 @@ function paceEndless(dt) {
   // playlist without zoom: on the bars (a change on the first beat of every n bars), or hold each picture, then move
   // on (with music: on the next hit, so the change lands on the beat)
   const sm = $('slotmode').value;
-  if (plShare()) { if (elapsed() >= ((S.picN || 0) + 1) * plShare() - 0.001) advancePlaylist(); }      // (timed to a length: an even share each)
+  // (timed to a length: an even share each; the next picture starts 40% of a share early, because it comes in slowly — so the
+  // change you see sits on the share's edge and the last picture is on screen as long as the others)
+  if (plShare()) { if (elapsed() >= ((S.picN || 0) + 0.6) * plShare() - 0.001) advancePlaylist(); }
   else if (S.list.length > 1 && !E.travel && (!S.video || S.fromSlots) && sm === 'bars') { if (barCut()) advancePlaylist(); }
   else if (S.list.length > 1 && !E.travel && (!S.video || S.fromSlots) && (!S.fromSlots || sm === 'cycle')) {
     S.holdT += dt;
@@ -3331,7 +3333,7 @@ function paceEndless(dt) {
   // a playlist taking turns: the next picture is painted in over the first 60% of its time (a slow start, as the first
   // picture has), not all at once in the first second
   let turn = 1;
-  if (S.picN > 0 && plCycle() && !hitsLive) { const T = plShare() || +$('hold').value, since = plShare() ? elapsed() - S.picN * plShare() : S.holdT / 1000, u = clamp01(since / (0.6 * T)); turn = 0.02 + 0.98 * u * u * u * u; }
+  if (S.picN > 0 && plCycle() && !hitsLive) { const T = plShare() || +$('hold').value, since = plShare() ? elapsed() - (S.picN - 0.4) * plShare() : S.holdT / 1000, u = clamp01(since / (0.6 * T)); turn = 0.02 + 0.98 * u * u * u * u; }
   S.acc = Math.min(S.acc + dt / 1000 * f * drive * slow * turn * Math.min(150, 12 + 0.06 * S.total) * (OFF.on && hqOn() ? 3 : 1), STOP.run ? 1e5 : 180);
   // sections: bolder strokes in the loud parts, finer in the quiet ones
   musicSize(dt);
