@@ -1686,7 +1686,7 @@ window.MP4REC = (() => {
 <script>
 'use strict';
 // ─────────────────────────────────────────────────────────────
-//  Code Painter by JAS.BLACK — studio. Version 4.57.1 (see CHANGELOG.md in the release zip).
+//  Code Painter by JAS.BLACK — studio. Version 4.57.2 (see CHANGELOG.md in the release zip).
 //  Auto-paint: any image -> painter-worker.js rebuilds it shape by shape;
 //              every shape is a line of code (E/B/T/R/S calls on a tiny runtime).
 //  Replay:     a hand-coded piece (recreate/pieces/sNN.js) re-run op by op in
@@ -1704,7 +1704,7 @@ const stage = $('stage'), STAGE_X = stage.getContext('2d');
 let X = STAGE_X;      // (pointed at the send canvas while the painting is drawn there: see SEND)
 const MONO = '"Cascadia Mono", Consolas, "SF Mono", Menlo, monospace';
 // the stage colours (neon mono: green + purple on near-black; the toolbar uses the same colours via CSS)
-const APP_VERSION = '4.57.1', FOOTER = `Code Painter by Jas Black`;
+const APP_VERSION = '4.57.2', FOOTER = `Code Painter by Jas Black`;
 { const v = document.getElementById('appver'); if (v) v.textContent = 'v' + APP_VERSION; } // shown while the title is hovered
 const THEMES = {
   neon: { bg: '#0b0b0c', panel: '#141517', panel2: '#0f1011', line: '#26272a', fg: '#ececf0', dim: '#6f6f7a', accent: '#39ff88', accent2: '#8b6cff',
@@ -3615,7 +3615,7 @@ async function autoProgram(opts = {}) {
   return wrapper(`${callList()}\n${playerJS(o)}`);
 }
 // render the finished picture big (auto: redraw the recorded calls at scale; replay: re-run the piece at scale)
-async function renderBig(longSide) {
+async function renderBig(longSide, noBg) {
   if (S.dg && S.dg.on && S.mode === 'auto' && S.dg.phase !== 'paint') return dgCanvas(longSide);
   if (S.mode === 'auto' && S.endless.on) return endlessView(longSide / Math.max(S.out.width, S.out.height));
   if (S.mode === 'auto' && RLF.on) { const cv = reliefBig(longSide / Math.max(S.out.width, S.out.height)); if (cv) return cv; }
@@ -3624,7 +3624,7 @@ async function renderBig(longSide) {
     cv.width = Math.round(S.out.width * k); cv.height = Math.round(S.out.height * k);
     const x = cv.getContext('2d'); x.setTransform(k, 0, 0, k, 0, 0);
     if (vbaseOn() && S.target) { x.setTransform(1, 0, 0, 1, 0, 0); vecBaseOn(x, { d: S.target, w: S.ww, h: S.wh, id: 'vb' }, cv.width, cv.height); x.setTransform(k, 0, 0, k, 0, 0); }
-    else SHP.lib(x).bg(S.bgHex);
+    else if (!noBg) SHP.lib(x).bg(S.bgHex);
     for (const d of S.drawn) drawQ(x, d);
     if (SPRAY.wall !== 'none') { x.setTransform(1, 0, 0, 1, 0, 0); wallOver(x, 0, 0, cv.width, cv.height); }
     return cv;
@@ -10258,6 +10258,26 @@ function areaMask(W, H, src) {
   }
   AREA.key = key; return AREA.cv;
 }
+// a saved still as the stage shows it: the picture under the painting (Under), the grade and looks, then Area's
+// cut-outs — the picture itself where nothing is painted — over it, at the still's own size
+function stillAsShown(cv) {
+  const W = cv.width, H = cv.height, src = areaSrc();
+  if (underOn() && !vbaseOn() && src) {
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
+    const E = S.endless, v = E.on ? Math.exp(E.Z - E.Zb) : 1;
+    x.save(); x.translate(W / 2, H / 2); x.scale(v, v); x.translate(-W / 2, -H / 2); drawCover(x, src, 0, 0, W, H); x.restore();
+    x.drawImage(cv, 0, 0); cv = c;
+  }
+  cv = graded(cv);
+  if (areaOn() && src) try {
+    if (cv === S.out) { const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(cv, 0, 0); cv = c; }
+    const mw = Math.max(2, Math.min(1440, W)), mask = areaMask(mw, Math.max(2, Math.round(mw * H / W)), src);     // (the mask as the stage builds it, so its edge is the same)
+    const o = document.createElement('canvas'); o.width = W; o.height = H; const ox = o.getContext('2d'); ox.imageSmoothingQuality = 'high';
+    drawCover(ox, src, 0, 0, W, H); ox.globalCompositeOperation = 'destination-out'; ox.drawImage(mask, 0, 0, W, H);
+    const x = cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.drawImage(o, 0, 0);
+  } catch (e) { /* a source that can't be read: the painting is saved whole */ }
+  return cv;
+}
 // each frame, over the finished painting: the source with the marked areas cut out of it (invert: only they are kept)
 function areaCompose(b) {
   const src = areaSrc(); if (!src) return;
@@ -15529,7 +15549,7 @@ $('savepng').onclick = async () => {
   if (S.mode === 'auto') flushLandings();
   $('hint').textContent = L > 1 ? `Rendering ${L >= 7680 ? '8K' : '4K'} PNG…` : 'Saving PNG…';
   try {
-    const cv = graded(L > 1 || (S.mode === 'auto' && S.endless.on) ? await renderBig(L > 1 ? L : Math.max(S.out.width, S.out.height)) : S.out);
+    const cv = stillAsShown(L > 1 || (S.mode === 'auto' && S.endless.on) ? await renderBig(L > 1 ? L : Math.max(S.out.width, S.out.height), underOn() && !vbaseOn()) : S.out);
     cv.toBlob(b => { if (!b) return; jbSaved(); download(b, `${safeName()}-${L > 1 ? (L >= 7680 ? '8k' : '4k') : 'code'}.png`); $('hint').textContent = `Saved ${cv.width}×${cv.height} PNG (${(b.size / 1e6).toFixed(1)} MB).`; }, 'image/png');
   } catch (e) { $('hint').textContent = 'Could not render that size: ' + e.message; }
 };
@@ -15635,7 +15655,7 @@ async function open3D(file) {
   $('hint').textContent = 'Opening the 3D viewer…'; loading('3d');
   try {
     if (location.protocol === 'file:') throw new Error('the 3D input needs the page opened from a web address (a host, or a local server), not from the disk');
-    const V = await import('./viewer3d.js?v=4.57.1');
+    const V = await import('./viewer3d.js?v=4.57.2');
     stopLive();
     LIVE.view3d = await V.open(file, stage);
   } catch (e) { loading(false); $('hint').textContent = `Couldn't open that 3D file (${e.message}).`; return; }

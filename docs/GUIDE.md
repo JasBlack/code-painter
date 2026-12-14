@@ -324,6 +324,8 @@ The local version has 383 hand-coded recreations of JAS.BLACK artworks to **repl
 - **same shape / all shapes**: only the pieces whose own shape matches the frame, or every piece.
 - **crop / fit**: a piece of another shape fills the frame (cropped), or fits inside it whole, with black bars.
 
+A saved PNG (1k, 4K, 8K) is the frame as the stage shows it: with **under** on the picture shows wherever nothing is painted yet, and with **Area** or skipped colours the picture itself shows there, as on the stage.
+
 Saving a picture (PNG, 4K / 8K), stills or a contact sheet during a replay with live strokes or layers saves the canvas as you see it, strokes and layers included.
 
 ## Local version: Resolume and more
