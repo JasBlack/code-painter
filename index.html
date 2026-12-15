@@ -1686,7 +1686,7 @@ window.MP4REC = (() => {
 <script>
 'use strict';
 // ─────────────────────────────────────────────────────────────
-//  Code Painter by JAS.BLACK — studio. Version 4.57.3 (see CHANGELOG.md in the release zip).
+//  Code Painter by JAS.BLACK — studio. Version 4.57.4 (see CHANGELOG.md in the release zip).
 //  Auto-paint: any image -> painter-worker.js rebuilds it shape by shape;
 //              every shape is a line of code (E/B/T/R/S calls on a tiny runtime).
 //  Replay:     a hand-coded piece (recreate/pieces/sNN.js) re-run op by op in
@@ -1704,7 +1704,7 @@ const stage = $('stage'), STAGE_X = stage.getContext('2d');
 let X = STAGE_X;      // (pointed at the send canvas while the painting is drawn there: see SEND)
 const MONO = '"Cascadia Mono", Consolas, "SF Mono", Menlo, monospace';
 // the stage colours (neon mono: green + purple on near-black; the toolbar uses the same colours via CSS)
-const APP_VERSION = '4.57.3', FOOTER = `Code Painter by Jas Black`;
+const APP_VERSION = '4.57.4', FOOTER = `Code Painter by Jas Black`;
 { const v = document.getElementById('appver'); if (v) v.textContent = 'v' + APP_VERSION; } // shown while the title is hovered
 const THEMES = {
   neon: { bg: '#0b0b0c', panel: '#141517', panel2: '#0f1011', line: '#26272a', fg: '#ececf0', dim: '#6f6f7a', accent: '#39ff88', accent2: '#8b6cff',
@@ -2931,7 +2931,7 @@ const plCycle = () => { const sm = $('slotmode').value; return S.mode === 'auto'
 const plShare = () => { const L = reelLen() || PRE.len; return L > 0 && plCycle() ? L / S.list.length : 0; };
 // the seconds the first picture of such a playlist gets to be painted before the turns begin: half its share, or (free
 // length) the hold time, 4 s at least — however many strokes it has (before, 10000 strokes took most of a video)
-const plFirst = () => !plCycle() ? 0 : plShare() ? plShare() * 0.5 : Math.max(4, +$('hold').value);
+const plFirst = () => !plCycle() ? 0 : plShare() ? plShare() * 0.5 : 0.6 * +$('hold').value;      // (free length: built in the time the others are, so every turn is the hold)
 // pacing. The painter fixes the biggest mistake first, so most of the picture is there after the first few % of the
 // strokes and the rest is ever finer detail. 'even change' spreads what you SEE evenly over the run instead: the
 // strokes come on an exponential curve (slow for the big early ones, racing through the fine finish), its steepness
@@ -3058,6 +3058,7 @@ function beginEndless() {
   S.queue = []; S.plan = null; S.debt = 0; S.done = false; S.running = true; S.holdT = 0; S.wantNext = false; S.cutN = null;
   S.picShown = S.total;      // (a path in a playlist: the first picture has had its strokes)
   if (PRE.on) { flushLandings(); preRelease(); }      // (start painted: the film's clock starts here, on the finished first picture)
+  else if (plCycle() && !plShare()) S.holdT = (elapsed() + 0.4 * +$('hold').value) * 1000;      // (free length: the first picture's turn began with the film, and the next one is started 40% of a hold early, as it comes in slowly — so the change you see falls on the hold)
   // a video starts playing now: with its own soundtrack as the music it starts from the chosen part of the song
   if (S.video) {
     if (!S.video.srcObject) S.video.playbackRate = +$('vspeed').value;
@@ -15656,7 +15657,7 @@ async function open3D(file) {
   $('hint').textContent = 'Opening the 3D viewer…'; loading('3d');
   try {
     if (location.protocol === 'file:') throw new Error('the 3D input needs the page opened from a web address (a host, or a local server), not from the disk');
-    const V = await import('./viewer3d.js?v=4.57.3');
+    const V = await import('./viewer3d.js?v=4.57.4');
     stopLive();
     LIVE.view3d = await V.open(file, stage);
   } catch (e) { loading(false); $('hint').textContent = `Couldn't open that 3D file (${e.message}).`; return; }
