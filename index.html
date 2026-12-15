@@ -1686,7 +1686,7 @@ window.MP4REC = (() => {
 <script>
 'use strict';
 // ─────────────────────────────────────────────────────────────
-//  Code Painter by JAS.BLACK — studio. Version 4.57.4 (see CHANGELOG.md in the release zip).
+//  Code Painter by JAS.BLACK — studio. Version 4.57.5 (see CHANGELOG.md in the release zip).
 //  Auto-paint: any image -> painter-worker.js rebuilds it shape by shape;
 //              every shape is a line of code (E/B/T/R/S calls on a tiny runtime).
 //  Replay:     a hand-coded piece (recreate/pieces/sNN.js) re-run op by op in
@@ -1704,7 +1704,7 @@ const stage = $('stage'), STAGE_X = stage.getContext('2d');
 let X = STAGE_X;      // (pointed at the send canvas while the painting is drawn there: see SEND)
 const MONO = '"Cascadia Mono", Consolas, "SF Mono", Menlo, monospace';
 // the stage colours (neon mono: green + purple on near-black; the toolbar uses the same colours via CSS)
-const APP_VERSION = '4.57.4', FOOTER = `Code Painter by Jas Black`;
+const APP_VERSION = '4.57.5', FOOTER = `Code Painter by Jas Black`;
 { const v = document.getElementById('appver'); if (v) v.textContent = 'v' + APP_VERSION; } // shown while the title is hovered
 const THEMES = {
   neon: { bg: '#0b0b0c', panel: '#141517', panel2: '#0f1011', line: '#26272a', fg: '#ececf0', dim: '#6f6f7a', accent: '#39ff88', accent2: '#8b6cff',
@@ -14743,7 +14743,7 @@ function multiPick(id, key, defaults, noneText, onChange) {
 // ── the style mix: how much of the painting each ticked style paints. A bar split into the ticked styles; drag a
 // divider to give one more and its neighbour less (5% steps). The painters pick each stroke's style from a list with
 // every style in it as often as its share. Double-click the bar: back to even. Kept in this browser.
-const MIX = (() => { try { return JSON.parse(store('cp-mix') || '{}') || {}; } catch (e) { return {}; } })();
+const MIX = (() => { try { const m = JSON.parse(store('cp-mix') || '{}'); return m && typeof m === 'object' && !Array.isArray(m) ? m : {}; } catch (e) { return {}; } })();      // (a bare number there was the mix slider's, from before it had its own key)
 const MIXC = ['#39ff88', '#8b6cff', '#ffd166', '#4cc9f0', '#ff6b9a', '#f4a261', '#9ef01a', '#c77dff'];
 function mixShares(list) { const w = list.map(st => MIX[st] > 0 ? MIX[st] : 1), t = w.reduce((a, b) => a + b, 0) || 1; return w.map(v => v / t); }
 function styleMix(list) {
@@ -15315,8 +15315,10 @@ $('ssize').oninput = () => {
 $('ssizerand').onchange = $('ssize').oninput;
 { const v = store('cp-size'); if (v) $('ssize').value = v; $('ssizerand').checked = store('cp-sizerand') === '1'; $('ssize').oninput(); }
 // + live: how many live strokes join a replay (applies from the next replay / ⟲ restart); remembered
-$('mix').oninput = () => { const v = +$('mix').value; $('mixval').textContent = v ? v + '%' : 'off'; store('cp-mix', v); };
-{ const v = store('cp-mix'); if (v) $('mix').value = v; $('mix').oninput(); }
+$('mix').oninput = () => { const v = +$('mix').value; $('mixval').textContent = v ? v + '%' : 'off'; store('cp-mixamt', v); };
+{ let v = store('cp-mixamt'); const old = store('cp-mix'); if (v == null && /^\d+(\.\d+)?$/.test(old || '')) v = old;      // (its own key now: cp-mix is the style mix's; an old value there is moved over)
+  if (/^\d+(\.\d+)?$/.test(old || '')) store('cp-mix', JSON.stringify(MIX));
+  if (v) $('mix').value = v; $('mix').oninput(); }
 // code finish: the last part of a mixed replay is code only, so its finishing layers land on top of the strokes
 $('mixfin').oninput = () => { const v = +$('mixfin').value; $('mixfinval').textContent = v + '%'; store('cp-mixfin', v); };
 { const v = store('cp-mixfin'); if (v !== null && v !== undefined && v !== '') $('mixfin').value = v; $('mixfin').oninput(); }
@@ -15657,7 +15659,7 @@ async function open3D(file) {
   $('hint').textContent = 'Opening the 3D viewer…'; loading('3d');
   try {
     if (location.protocol === 'file:') throw new Error('the 3D input needs the page opened from a web address (a host, or a local server), not from the disk');
-    const V = await import('./viewer3d.js?v=4.57.4');
+    const V = await import('./viewer3d.js?v=4.57.5');
     stopLive();
     LIVE.view3d = await V.open(file, stage);
   } catch (e) { loading(false); $('hint').textContent = `Couldn't open that 3D file (${e.message}).`; return; }
